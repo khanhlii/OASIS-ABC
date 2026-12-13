@@ -5,16 +5,16 @@ import time
 
 
 class OASIS:
-    def __init__(self, *, s, t, F, low_in, high_in, low_out, high_out, seed=0):
+    def __init__(self, *, input_dim, F, low_in, high_in, low_out, high_out, seed=0):
         """
         Khởi tạo các tham số đầu vào bao gồm:
-        s: chiều đầu vào
-        t: chiều đầu ra
-        F: hàm từ R^(s) -> R^(t)
+        input_dim: chiều đầu vào
+        F: hàm từ R^(input_dim) -> R^(t)
         low_out, high_out: khoảng giá trị của tập đích
+        low_in, high_in: khoảng giá trị của tập đầu vào
+        seed: hạt giống cho bộ sinh số ngẫu nhiên
         """
-        self.s = s
-        self.t = t
+        self.s = input_dim
         self.F = F
         self.svm_classifier = SVC(kernel='rbf', C=10)
         self.X_train = []
@@ -89,3 +89,8 @@ class OASIS:
         y_pred = self.predict(list_of_vector_x=X_test)
         self.evaluation_time = time.time() - start_time
         return np.mean(y_true == y_pred)
+    def predict_proba(self, list_of_vector_x):
+        """Dự đoán xác suất nhãn (+1 / -1) cho một điểm hoặc nhiều điểm."""
+        decision_values = self.svm_classifier.decision_function(np.atleast_2d(list_of_vector_x))
+        probabilities = 1 / (1 + np.exp(-decision_values))
+        return probabilities
