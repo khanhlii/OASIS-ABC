@@ -1,5 +1,6 @@
 import time
 import numpy as np
+from src.metrics import SplitHalfW1Tracker
 
 
 class Pure_ABCRejection:
@@ -23,14 +24,19 @@ class Pure_ABCRejection:
         self.low_out = np.asarray(low_out, dtype=float)
         self.high_out = np.asarray(high_out, dtype=float)
         self.gamma = gamma
+        self.seed = seed
         self.rng = np.random.default_rng(seed)
 
         self.observed_data = self._encode(observed_data)
         self.s_obs = self.summary_statistics(self.observed_data)
         self.length_sample = len(self.observed_data)
         self.execution_time = None
+        self.eval_overhead_time = 0.0
         self.n_sim_calls = 0
         self.acceptance_rate = None
+        self.stopped_early = False
+        self.final_split_w1 = None
+        self.history = []
 
     @staticmethod
     def _encode(D):
@@ -57,8 +63,8 @@ class Pure_ABCRejection:
         D_hat = self.stimulate(theta)
         return float(np.linalg.norm(self.s_obs - self.summary_statistics(D_hat)))
 
-    def run(self, n_samples=10000):
-        """Chạy mô phỏng thật cho toàn bộ n_samples rút từ prior."""
+    def run_fixed(self, n_samples=10000):
+        """Chạy mô phỏng thật 1 batch cố định `n_samples` rút từ prior (không overhead dừng sớm)."""
         self.n_sim_calls = 0
         start = time.perf_counter()
         candidates = self.rng.uniform(
@@ -69,24 +75,60 @@ class Pure_ABCRejection:
             for theta in candidates
             if self.low_out <= self.rho(theta) <= self.high_out
         ]
+        self.eval_overhead_time = 0.0
         self.execution_time = time.perf_counter() - start
         self.acceptance_rate = len(accepted) / max(n_samples, 1)
+        self.stopped_early = False
+        self.final_split_w1 = None
+        self.history = []
         return (
             np.asarray(accepted, dtype=float).reshape(-1, self.s)
             if accepted
             else np.empty((0, self.s), dtype=float)
         )
 
-    def run_anytime(self, *, total_samples=50000, batch_size=1000):
-        """Chạy ABC Rejection theo từng batch liên tục để ghi nhận đường hội tụ theo thời gian."""
+    run = run_fixed
+
+    def run_adaptive(
+        self,
+        *,
+        max_samples=150_000,
+        batch_size=3_000,
+        stop_tol=None,
+        patience=2,
+        min_accepted=400,
+        check_growth=0.15,
+        total_samples=None,
+    ):
+        """Chạy ABC Rejection theo từng batch liên tục với cơ chế tự dừng Split-half W1."""
+        if total_samples is not None:
+            max_samples = total_samples
+
         self.n_sim_calls = 0
+        tracker = (
+            SplitHalfW1Tracker(
+                low_in=self.low_in,
+                high_in=self.high_in,
+                stop_tol=stop_tol,
+                patience=patience,
+                min_accepted=min_accepted,
+                check_growth=check_growth,
+                seed=self.seed,
+            )
+            if stop_tol is not None or min_accepted is not None
+            else None
+        )
+
         all_accepted = []
         history = []
         n_done = 0
+        eval_overhead = 0.0
+        stopped_early = False
+        last_w1 = None
         start = time.perf_counter()
 
-        while n_done < total_samples:
-            cur_batch = min(batch_size, total_samples - n_done)
+        while n_done < max_samples:
+            cur_batch = min(batch_size, max_samples - n_done)
             candidates = self.rng.uniform(
                 self.low_in, self.high_in, size=(cur_batch, self.s)
             )
@@ -97,7 +139,16 @@ class Pure_ABCRejection:
             ]
             all_accepted.extend(batch_acc)
             n_done += cur_batch
-            elapsed = time.perf_counter() - start
+
+            if tracker is not None:
+                t_chk = time.perf_counter()
+                last_w1, should_stop = tracker.update_and_check(batch_acc)
+                eval_overhead += time.perf_counter() - t_chk
+            else:
+                should_stop = False
+
+            elapsed = (time.perf_counter() - start) - eval_overhead
+            stopped_early = bool(should_stop)
             history.append(
                 {
                     "n_candidates": n_done,
@@ -106,14 +157,24 @@ class Pure_ABCRejection:
                     "n_sim_calls_inf": self.n_sim_calls,
                     "n_sim_calls_total": self.n_sim_calls,
                     "n_accepted": len(all_accepted),
+                    "split_w1": last_w1,
+                    "stopped_early": stopped_early,
                 }
             )
+            if should_stop:
+                break
 
+        self.eval_overhead_time = eval_overhead
         self.execution_time = history[-1]["elapsed_time"] if history else 0.0
-        self.acceptance_rate = len(all_accepted) / max(total_samples, 1)
+        self.acceptance_rate = len(all_accepted) / max(n_done, 1)
+        self.stopped_early = stopped_early
+        self.final_split_w1 = last_w1
+        self.history = history
         accepted_arr = (
             np.asarray(all_accepted, dtype=float).reshape(-1, self.s)
             if all_accepted
             else np.empty((0, self.s), dtype=float)
         )
         return accepted_arr, history
+
+    run_anytime = run_adaptive

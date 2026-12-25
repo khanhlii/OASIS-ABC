@@ -1,6 +1,7 @@
 import time
 import numpy as np
 from src.OASIS import OASIS
+from src.metrics import SplitHalfW1Tracker
 
 
 class ABC:
@@ -37,11 +38,15 @@ class ABC:
         self.execution_time_ABC = None
         self.execution_time_OASIS = None
         self.execution_time = None
+        self.eval_overhead_time = 0.0
         self.n_sim_calls = 0
         self.n_sim_calls_train = 0
         self.n_sim_calls_inference = 0
         self.pass_rate = None
         self.acceptance_rate = None
+        self.stopped_early = False
+        self.final_split_w1 = None
+        self.history = []
 
     @staticmethod
     def _encode(D):
@@ -73,7 +78,7 @@ class ABC:
         D_hat = self.stimulate(theta)
         return float(np.linalg.norm(self.s_obs - self.summary_statistics(D_hat)))
 
-    def train_oasis(
+    def train(
         self,
         *,
         n_extra=400,
@@ -82,7 +87,7 @@ class ABC:
         batch_size=1,
         calibrate=True,
     ):
-        """Huấn luyện mô hình OASIS (pha offline) trên hàm khoảng cách nhiễu rho(theta)."""
+        """Pha offline: huấn luyện mô hình OASIS trên hàm khoảng cách nhiễu rho(theta)."""
         self.n_sim_calls = 0
         model = OASIS(
             input_dim=self.s,
@@ -106,6 +111,23 @@ class ABC:
         self.n_sim_calls_train = self.n_sim_calls
         return model
 
+    train_oasis = train
+
+    def _resolve_model(self, *, model, n_extra, C, oasis_gamma, oasis_batch_size=1):
+        """Dùng `model` truyền vào hoặc huấn luyện mới nếu chưa có."""
+        if model is None:
+            return self.train(
+                n_extra=n_extra,
+                C=C,
+                oasis_gamma=oasis_gamma,
+                batch_size=oasis_batch_size,
+                calibrate=True,
+            )
+        self.model = model
+        self.execution_time_OASIS = model.execution_time or 0.0
+        self.n_sim_calls_train = getattr(model, "n_evals", 0)
+        return model
+
     def _filter_and_verify(self, candidates, *, model, tau):
         """Lọc mềm theo xác suất hậu nghiệm SVM (probs >= tau) rồi kiểm định lại bằng rho."""
         probs = model.predict_proba(candidates)
@@ -117,7 +139,7 @@ class ABC:
         ]
         return len(filtered), accepted
 
-    def run_ABC(
+    def run_fixed(
         self,
         *,
         n_extra=400,
@@ -126,14 +148,18 @@ class ABC:
         oasis_gamma="scale",
         tau=0.05,
         oasis_batch_size=1,
+        model=None,
     ):
-        """Huấn luyện OASIS rồi chạy ABC Rejection có lọc mềm và kiểm định lại."""
-        model = self.train_oasis(
+        """
+        Chạy 1 batch cố định đúng `n_samples` ứng viên (không overhead dừng sớm).
+        Phù hợp cho bài toán fixed-budget và đo Empirical Big-O thuần.
+        """
+        model = self._resolve_model(
+            model=model,
             n_extra=n_extra,
             C=C,
             oasis_gamma=oasis_gamma,
-            batch_size=oasis_batch_size,
-            calibrate=True,
+            oasis_batch_size=oasis_batch_size,
         )
 
         calls_before_inf = self.n_sim_calls
@@ -144,11 +170,15 @@ class ABC:
         n_filtered, accepted = self._filter_and_verify(candidates, model=model, tau=tau)
         end_time = time.perf_counter()
 
+        self.eval_overhead_time = 0.0
         self.execution_time_ABC = end_time - start_time
-        self.execution_time = self.execution_time_OASIS + self.execution_time_ABC
+        self.execution_time = float(self.execution_time_OASIS or 0.0) + self.execution_time_ABC
         self.n_sim_calls_inference = self.n_sim_calls - calls_before_inf
         self.pass_rate = n_filtered / max(n_samples, 1)
         self.acceptance_rate = len(accepted) / max(n_samples, 1)
+        self.stopped_early = False
+        self.final_split_w1 = None
+        self.history = []
 
         accepted_arr = (
             np.asarray(accepted, dtype=float).reshape(-1, self.s)
@@ -157,43 +187,67 @@ class ABC:
         )
         return accepted_arr, model
 
-    def run_anytime(
+    run_ABC = run_fixed
+
+    def run_adaptive(
         self,
         *,
-        total_samples=50000,
-        batch_size=1000,
+        max_samples=150_000,
+        batch_size=3_000,
         tau=0.05,
         model=None,
         n_extra=400,
         C=0.5,
         oasis_gamma="scale",
+        stop_tol=None,
+        patience=2,
+        min_accepted=400,
+        check_growth=0.15,
+        total_samples=None,
     ):
         """
-        Chạy pha inference theo từng batch liên tục để ghi nhận đường hội tụ theo thời gian thực.
-        Nếu chưa truyền `model`, sẽ tự huấn luyện OASIS trước khi đo pha inference.
-        Trả về `(all_accepted_thetas, history)`.
+        Chạy pha inference theo từng batch liên tục với cơ chế tự dừng Split-half W1.
+        Khi `stop_tol=None`, chạy hết `max_samples` để ghi nhận đường hội tụ toàn phần.
         """
-        if model is None:
-            model = self.train_oasis(
-                n_extra=n_extra, C=C, oasis_gamma=oasis_gamma, calibrate=True
-            )
-        else:
-            self.model = model
-            self.execution_time_OASIS = model.execution_time or 0.0
-            self.n_sim_calls_train = getattr(model, "n_evals", 0)
+        if total_samples is not None:
+            max_samples = total_samples
+
+        model = self._resolve_model(
+            model=model,
+            n_extra=n_extra,
+            C=C,
+            oasis_gamma=oasis_gamma,
+        )
 
         train_time = float(self.execution_time_OASIS or 0.0)
         train_calls = int(self.n_sim_calls_train or 0)
         calls_before_inf = self.n_sim_calls
 
+        tracker = (
+            SplitHalfW1Tracker(
+                low_in=self.low_in,
+                high_in=self.high_in,
+                stop_tol=stop_tol,
+                patience=patience,
+                min_accepted=min_accepted,
+                check_growth=check_growth,
+                seed=self.seed,
+            )
+            if stop_tol is not None or min_accepted is not None
+            else None
+        )
+
         all_accepted = []
         history = []
         n_done = 0
         n_filtered_total = 0
+        eval_overhead = 0.0
+        stopped_early = False
+        last_w1 = None
         start_time = time.perf_counter()
 
-        while n_done < total_samples:
-            cur_batch = min(batch_size, total_samples - n_done)
+        while n_done < max_samples:
+            cur_batch = min(batch_size, max_samples - n_done)
             candidates = self.rng.uniform(
                 low=self.low_in, high=self.high_in, size=(cur_batch, self.s)
             )
@@ -203,8 +257,17 @@ class ABC:
             all_accepted.extend(batch_acc)
             n_done += cur_batch
             n_filtered_total += n_filt
-            elapsed = time.perf_counter() - start_time
+
+            if tracker is not None:
+                t_chk = time.perf_counter()
+                last_w1, should_stop = tracker.update_and_check(batch_acc)
+                eval_overhead += time.perf_counter() - t_chk
+            else:
+                should_stop = False
+
+            elapsed = (time.perf_counter() - start_time) - eval_overhead
             inf_calls = self.n_sim_calls - calls_before_inf
+            stopped_early = bool(should_stop)
 
             history.append(
                 {
@@ -215,14 +278,22 @@ class ABC:
                     "n_sim_calls_total": train_calls + inf_calls,
                     "n_filtered": n_filtered_total,
                     "n_accepted": len(all_accepted),
+                    "split_w1": last_w1,
+                    "stopped_early": stopped_early,
                 }
             )
+            if should_stop:
+                break
 
+        self.eval_overhead_time = eval_overhead
         self.execution_time_ABC = history[-1]["elapsed_time"] if history else 0.0
         self.execution_time = train_time + self.execution_time_ABC
         self.n_sim_calls_inference = self.n_sim_calls - calls_before_inf
-        self.pass_rate = n_filtered_total / max(total_samples, 1)
-        self.acceptance_rate = len(all_accepted) / max(total_samples, 1)
+        self.pass_rate = n_filtered_total / max(n_done, 1)
+        self.acceptance_rate = len(all_accepted) / max(n_done, 1)
+        self.stopped_early = stopped_early
+        self.final_split_w1 = last_w1
+        self.history = history
 
         accepted_arr = (
             np.asarray(all_accepted, dtype=float).reshape(-1, self.s)
@@ -230,3 +301,5 @@ class ABC:
             else np.empty((0, self.s), dtype=float)
         )
         return accepted_arr, history
+
+    run_anytime = run_adaptive

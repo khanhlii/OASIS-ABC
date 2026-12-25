@@ -32,7 +32,7 @@ Xử lý nhiễu nhãn, Hội tụ thời gian thực và Phân tích độ ph�
 \maketitle
 
 \begin{abstract}
-Tính toán Bayes xấp xỉ (Approximate Bayesian Computation -- ABC) cho phép suy luận phân phối hậu nghiệm của tham số mô hình trong các bài toán có hàm hợp lý (likelihood) không tính được dạng đóng hoặc quá tốn kém. Tuy nhiên, thuật toán ABC Rejection kinh điển đòi hỏi lấy mẫu trên toàn bộ không gian tiên nghiệm và chạy mô phỏng thuận lặp đi lặp lại, dẫn đến chi phí tính toán lớn khi tỷ lệ chấp nhận thấp. Báo cáo này nghiên cứu việc ứng dụng khung học chủ động \textbf{OASIS} (Optimization-based Active learning for Set Inversion with Support vector machine) làm bộ tiền lọc không gian tham số cho ABC Rejection. Khác với bài toán nghịch đảo tập hợp tất định ban đầu của OASIS, nhãn chấp nhận trong ABC mang bản chất nhiễu ngẫu nhiên Bernoulli ở vùng chuyển tiếp. Để giải quyết triệt để vấn đề này, chúng tôi nâng cấp lõi \texttt{OASIS} với tham số biên mềm (soft-margin $C$), tối ưu ràng buộc RBF-SVM bằng gradient giải tích cho SLSQP, hiệu chỉnh xác suất một lần sau huấn luyện bằng Platt scaling, và kết hợp cơ chế \textbf{lọc mềm + kiểm định lại} để bảo toàn đúng phân phối hậu nghiệm mục tiêu. Các thí nghiệm đối chiếu trên mô hình Markov ẩn (HMM) 2 trạng thái có nhiễu đo lường cho thấy lọc mềm kết hợp kiểm định lại khắc phục hoàn toàn hiện tượng bẹt phân phối của biên cứng (giảm sai số TVD từ $0.3475$ xuống $0.0150$ trên chuỗi $L=20$), đồng thời trên chế độ chuỗi dài ($L=200, \varepsilon=4$, thống kê trung bình qua 5 hạt giống ngẫu nhiên) giúp loại bỏ $40.8\%$ số lần gọi hàm mô phỏng (tăng tốc pha suy luận $1.33\times$, đạt tốc độ $1{,}723.5$ mẫu/giây so với $1{,}300.5$ mẫu/giây) với độ phủ mẫu chấp nhận đạt $99.97\%$. Cuối cùng, báo cáo trình bày đầy đủ phân tích độ phức tạp lý thuyết (Big-$O$, điểm hòa vốn) và đo đạc thực nghiệm (Empirical Big-$O$, \texttt{cProfile}, \texttt{tracemalloc}).
+Tính toán Bayes xấp xỉ (Approximate Bayesian Computation -- ABC) cho phép suy luận phân phối hậu nghiệm của tham số mô hình trong các bài toán có hàm hợp lý (likelihood) không tính được dạng đóng hoặc quá tốn kém. Tuy nhiên, thuật toán ABC Rejection kinh điển đòi hỏi lấy mẫu trên toàn bộ không gian tiên nghiệm và chạy mô phỏng thuận lặp đi lặp lại, dẫn đến chi phí tính toán lớn khi tỷ lệ chấp nhận thấp. Báo cáo này nghiên cứu việc ứng dụng khung học chủ động \textbf{OASIS} (Optimization-based Active learning for Set Inversion with Support vector machine) làm bộ tiền lọc không gian tham số cho ABC Rejection. Khác với bài toán nghịch đảo tập hợp tất định ban đầu của OASIS, nhãn chấp nhận trong ABC mang bản chất nhiễu ngẫu nhiên Bernoulli ở vùng chuyển tiếp. Để giải quyết triệt để vấn đề này, chúng tôi nâng cấp lõi \texttt{OASIS} với tham số biên mềm (soft-margin $C$), tối ưu ràng buộc RBF-SVM bằng gradient giải tích cho SLSQP, hiệu chỉnh xác suất một lần sau huấn luyện bằng Platt scaling, kết hợp cơ chế \textbf{lọc mềm + kiểm định lại} để bảo toàn phân phối hậu nghiệm mục tiêu, và thiết kế kiến trúc tách pha \texttt{train} / \texttt{run\_fixed} / \texttt{run\_adaptive} hỗ trợ tự dừng bằng \textbf{Split-half $W_1$}. Các thí nghiệm đối chiếu trên mô hình Markov ẩn (HMM) 2 trạng thái có nhiễu đo lường cho thấy lọc mềm kết hợp kiểm định lại khắc phục hoàn toàn hiện tượng bẹt phân phối của biên cứng (giảm sai số TVD từ $0.3461$ xuống $0.0157$ trên chuỗi $L=20$), đồng thời trên chế độ chuỗi dài ($L=200, \varepsilon=4$, thống kê trung bình qua 5 hạt giống ngẫu nhiên) giúp loại bỏ $40.8\%$ số lần gọi hàm mô phỏng (tăng tốc pha suy luận $1.51\times$, đạt thông lượng $3{,}184.4$ mẫu/giây so với $2{,}108.3$ mẫu/giây) với độ phủ mẫu chấp nhận đạt $99.97\%$. Ở chế độ tự dừng Split-half $W_1$, OASIS đạt sai số $\mathrm{TVD}=0.0130$ ($W_1=0.00099$) với $5{,}470.4$ mẫu sau $57{,}429$ lần mô phỏng, hiệu quả hơn mức $3{,}920.0$ mẫu sau $61{,}800$ lần mô phỏng của Pure ABC. Cuối cùng, báo cáo trình bày đầy đủ phân tích độ phức tạp lý thuyết (Big-$O$, điểm hòa vốn) và đo đạc thực nghiệm (Empirical Big-$O$, \texttt{cProfile}, \texttt{tracemalloc}).
 \end{abstract}
 
 \tableofcontents
@@ -68,7 +68,7 @@ Tuy nhiên, việc ghép trực tiếp OASIS vào ABC nảy sinh hai thách th�
 Từ bối cảnh đó, báo cáo tập trung hoàn thiện các mục tiêu sau:
 \begin{itemize}
     \item Nâng cấp thuật toán \texttt{OASIS} (\texttt{src/OASIS.py}) với tham số soft-margin $C$ cấu hình được, tối ưu SLSQP bằng gradient giải tích, và hiệu chỉnh xác suất hậu nghiệm đúng một lần sau vòng lặp học chủ động bằng Platt scaling.
-    \item Hoàn thiện cơ chế \textbf{lọc mềm kết hợp kiểm định lại} và hỗ trợ đo hội tụ liên tục theo thời gian thực (\texttt{run\_anytime}) trong \texttt{src/ABC.py} và \texttt{src/PURE\_ABC.py}.
+    \item Hoàn thiện cơ chế \textbf{lọc mềm kết hợp kiểm định lại} và tách kiến trúc 2 chế độ trong \texttt{src/ABC.py} và \texttt{src/PURE\_ABC.py}: \texttt{train} (huấn luyện OASIS), \texttt{run\_fixed} (chạy 1 batch cố định phục vụ đo Big-$O$ sạch) và \texttt{run\_adaptive} (chạy theo batch và tự dừng bằng \textbf{Split-half $W_1$} thông qua module dùng chung \texttt{src/metrics.py}).
     \item Thiết kế thí nghiệm đối chiếu qua nhiều hạt giống ngẫu nhiên (multi-seed) để tách bạch hai tầng sai số (sai số xấp xỉ ABC và sai số hội tụ Monte Carlo) bằng khoảng cách TVD và Wasserstein-1 ($W_1$).
     \item Phân tích độ phức tạp thuật toán cả về mặt lý thuyết (Big-$O$) lẫn thực nghiệm (Empirical Big-$O$ qua \texttt{curve\_fit}, đếm số lần gọi oracle \texttt{stimulate()}, profiling bằng \texttt{cProfile} và đo bộ nhớ đỉnh bằng \texttt{tracemalloc}).
 \end{itemize}
@@ -135,7 +135,7 @@ Chúng tôi sử dụng hai thước đo phân phối trên $K$ khoảng chia (b
     \begin{equation}
         \mathrm{TVD}(P, Q) = \frac{1}{2} \sum_{k=1}^{K} |P_k - Q_k| \in [0, 1].
     \end{equation}
-    \item \textbf{Khoảng cách Wasserstein-1 ($W_1$):} Đo chi phí dịch chuyển khối lượng xác suất giữa hai phân phối rời rạc trên các tâm khoảng $c_k$, nhạy với sự dịch vị trí của đỉnh và đuôi phân phối.
+    \item \textbf{Khoảng cách Wasserstein-1 ($W_1$) và mở rộng đa chiều Sliced-$W_1$:} Đo chi phí dịch chuyển khối lượng xác suất tối thiểu giữa hai phân phối, nhạy với sự dịch vị trí của đỉnh và cắt cụt đuôi. Khi chuẩn hóa mẫu tham số về siêu lập phương đơn vị $[0, 1]^d$, ở $d=1$ có thể tính trực tiếp $W_1$ trên tập mẫu bằng thuật toán sắp xếp $O(n \log n)$ mà không phụ thuộc số lượng bins $K$; khi mở rộng lên nhiều chiều ($d \ge 2$), phép đo mở rộng tự nhiên thành \textbf{Sliced Wasserstein-1} ($\text{SW}_1$) bằng cách chiếu đám mây điểm lên $P$ hướng đơn vị ngẫu nhiên trên $\mathbb{S}^{d-1}$ rồi lấy trung bình $W_1$ 1D ($O(P \cdot n \log n)$), tránh hoàn toàn lời nguyền chiều $K^d$ của TVD trên lưới.
 \end{enumerate}
 
 % ==============================================================================
@@ -176,7 +176,11 @@ Do đó, \texttt{src/ABC.py} áp dụng quy trình hai pha cho mỗi lô ứng v
 Với mọi $\theta \in A_\tau$, xác suất có điều kiện để $\theta$ được chấp nhận đúng bằng $\mathbb{P}(\rho(\theta) \le \varepsilon \mid \theta)$, hoàn toàn không bị biến dạng bởi hình dạng hàm $\hat{p}(\theta)$. Miễn là vùng hỗ trợ hiệu dụng của hậu nghiệm nằm trọn trong $A_\tau$ (được kiểm soát qua $\tau$ nhỏ như $\tau=0.05$), phân phối thu được hội tụ về đúng Target ABC Posterior $p_{\text{ABC},\varepsilon}(\theta)$.
 \end{remark}
 
-Ngoài ra, cả \texttt{ABC} và \texttt{Pure\_ABCRejection} đều được bổ sung phương thức \texttt{run\_anytime} thực thi theo các lô nhỏ liên tiếp (batch) và ghi nhận lịch sử \texttt{(n\_candidates, elapsed\_time, total\_elapsed\_time, n\_sim\_calls\_inf, n\_sim\_calls\_total, n\_accepted)} để vẽ đường hội tụ mượt mà theo thời gian thực.
+Ngoài ra, nhằm hỗ trợ cả kịch bản đánh giá độ phức tạp thuần lẫn kịch bản chạy thực tế không biết trước phân phối đích, \texttt{src/ABC.py} và \texttt{src/PURE\_ABC.py} tách bạch hai chế độ suy luận dùng chung tiện ích \texttt{src/metrics.py}:
+\begin{itemize}
+    \item \textbf{Chế độ ngân sách cố định (\texttt{run\_fixed}):} Thực thi đúng 1 batch lớn kích thước \texttt{n\_samples} không kiểm tra dừng sớm, giúp \texttt{predict\_proba} vector hóa một lượt và giữ nguyên độ phức tạp $O(M)$ sạch cho đo Empirical Big-$O$.
+    \item \textbf{Chế độ thích nghi theo batch (\texttt{run\_adaptive}) với tự dừng \emph{Split-half $W_1$}:} Thay vì so phân phối tích lũy $1..t$ với $1..(t-1)$ (vốn tự động giảm theo $b/N$ do hiệu ứng pha loãng mẫu cũ), \texttt{SplitHalfW1Tracker} chia tập mẫu chấp nhận hiện có thành 2 nửa không chồng lấn theo vị trí chẵn/lẻ ($S_{\text{even}}, S_{\text{odd}}$) đã chuẩn hóa về $[0, 1]^d$ và tính $\Delta_t = W_1^{\text{norm}}(S_{\text{even}}, S_{\text{odd}})$. Để tránh phép sắp xếp $O(n \log n)$ ở mọi batch cố định làm độ phức tạp tăng thành $O(M^2 \log M / B)$, bộ theo dõi chỉ kích hoạt kiểm tra lại khi tổng mẫu tăng tối thiểu theo tỷ lệ \texttt{check\_growth} ($15\%$), kết hợp \texttt{min\_accepted}, \texttt{patience} batch liên tiếp dưới ngưỡng \texttt{stop\_tol} và tách riêng thời gian đo độ đo vào \texttt{eval\_overhead\_time}.
+\end{itemize}
 
 % ==============================================================================
 \section{Phân tích và Đo độ phức tạp thuật toán}
@@ -213,22 +217,22 @@ Khi tính cả tổng thời gian (\emph{Train + Inference}), \texttt{OASIS + AB
 Phương trình~\eqref{eq:breakeven} cho thấy điều kiện cần để tăng tốc là chi phí mô phỏng phải vượt trội chi phí một lần dự đoán SVM ($C_{\text{sim}} \gg c_{\text{svm}} N_{\mathrm{sv}} d / (1-\alpha)$) và tỷ lệ lọt lọc $\alpha$ đủ nhỏ.
 
 \subsection{Đo độ phức tạp thực nghiệm (Empirical Big-$O$, \texttt{cProfile} và \texttt{tracemalloc})}
-Các phép đo thực nghiệm được thực hiện bằng \texttt{time.perf\_counter()} sau một bước chạy làm nóng (warm-up), lấy giá trị trung vị (median) qua 5 lần lặp cho pha Inference ($M \in \{2{,}000; 5{,}000; 10{,}000; 20{,}000; 50{,}000; 100{,}000\}$) và 3 lần lặp cho pha Train ($N_{\mathrm{tr}} \in \{60; 100; 140; 180; 220; 260\}$ với $N_{\text{init}}=40$ cố định) trên chế độ HMM $L=200, \varepsilon=4$. Đường cong hàm mũ $T(x) = a \cdot x^\beta$ được khớp bằng \texttt{scipy.optimize.curve\_fit}.
+Các phép đo thực nghiệm được thực hiện thông qua chế độ 1 batch \texttt{run\_fixed} (loại trừ hoàn toàn chi phí kiểm tra dừng sớm) bằng \texttt{time.perf\_counter()} sau một bước chạy làm nóng (warm-up), lấy giá trị trung vị (median) qua 5 lần lặp cho pha Inference ($M \in \{2{,}000; 5{,}000; 10{,}000; 20{,}000; 50{,}000; 100{,}000\}$) và 3 lần lặp cho pha Train ($N_{\mathrm{tr}} \in \{60; 100; 140; 180; 220; 260\}$ với $N_{\text{init}}=40$ cố định) trên chế độ HMM $L=200, \varepsilon=4$. Đường cong hàm mũ $T(x) = a \cdot x^\beta$ được khớp bằng \texttt{scipy.optimize.curve\_fit}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{../figure/complexity_empirical_bigo.png}
-    \caption{Đồ thị log--log đo Empirical Big-$O$ cho pha Inference theo số ứng viên $M$ (trái) và pha Train OASIS theo số điểm huấn luyện $N_{\mathrm{tr}}$ (phải).}
+    \caption{Đồ thị log--log đo Empirical Big-$O$ cho pha Inference (\texttt{run\_fixed}) theo số ứng viên $M$ (trái) và pha Train OASIS theo số điểm huấn luyện $N_{\mathrm{tr}}$ (phải).}
     \label{fig:bigo}
 \end{figure}
 
 Kết quả khớp hàm mũ trên Hình~\ref{fig:bigo} cho thấy:
 \begin{itemize}
-    \item \textbf{Pha Inference theo $M$:} Cả hai phương pháp đều tuân theo độ phức tạp tuyến tính $O(M)$: \texttt{Pure\_ABCRejection} có hệ số góc $\beta_{\text{pure}} = 1.004$ ($a = 2.756 \times 10^{-5}$), trong khi \texttt{OASIS Inference} có $\beta_{\text{oasis}} = 1.016$ ($a = 1.074 \times 10^{-5}$). Hệ số hằng số của OASIS nhỏ hơn $2.57\times$ ở thí nghiệm đơn nhân mẫu này.
-    \item \textbf{Pha Train theo $N_{\mathrm{tr}}$:} Độ phức tạp thực nghiệm đạt $\beta_{\text{train}} = 1.412$ ($T_{\text{train}}$ tăng từ $0.667\text{s}$ tại $N_{\mathrm{tr}}=60$ lên $7.873\text{s}$ tại $N_{\mathrm{tr}}=260$). Hệ số $\beta_{\text{train}}$ thực nghiệm thấp hơn mức lý thuyết $N_{\mathrm{tr}}^3$ là do ở miền $N_{\mathrm{tr}} \le 260$ với $N_{\mathrm{sv}} \approx 25$ nhỏ, chi phí khung gọi hàm Python/SciPy của SLSQP chiếm ưu thế so với bài toán quy hoạch toàn phương của \texttt{libsvm}.
+    \item \textbf{Pha Inference theo $M$:} Cả hai phương pháp đều tuân theo độ phức tạp tuyến tính $O(M)$: \texttt{Pure\_ABCRejection} có hệ số góc $\beta_{\text{pure}} = 1.017$ ($a = 2.45 \times 10^{-5}$), trong khi \texttt{OASIS Inference} có $\beta_{\text{oasis}} = 0.987$ ($a = 1.48 \times 10^{-5}$). Hệ số hằng số của OASIS nhỏ hơn $1.66\times$ ở phép đo từng mốc độc lập này.
+    \item \textbf{Pha Train theo $N_{\mathrm{tr}}$:} Độ phức tạp thực nghiệm đạt $\beta_{\text{train}} = 1.355$ ($a = 4.15 \times 10^{-3}$). Hệ số $\beta_{\text{train}}$ thực nghiệm thấp hơn mức lý thuyết $N_{\mathrm{tr}}^3$ là do ở miền $N_{\mathrm{tr}} \le 260$ với $N_{\mathrm{sv}} \approx 25$ nhỏ, chi phí khung gọi hàm Python/SciPy của SLSQP chiếm ưu thế so với bài toán quy hoạch toàn phương của \texttt{libsvm}.
 \end{itemize}
 
-Để xác định chính xác điểm nghẽn, chúng tôi tiến hành profiling bằng \texttt{cProfile} (với $N_{\mathrm{tr}}=110$ và $M=50{,}000$) và đo bộ nhớ đỉnh bằng \texttt{tracemalloc} (trên $M=50{,}000$):
+Để xác định chính xác điểm nghẽn, chúng tôi tiến hành profiling bằng \texttt{cProfile} (với $N_{\mathrm{tr}}=110$ và $M=50{,}000$ qua \texttt{run\_fixed}) và đo bộ nhớ đỉnh bằng \texttt{tracemalloc} (trên $M=50{,}000$):
 
 \begin{table}[H]
 \centering
@@ -238,25 +242,25 @@ Kết quả khớp hàm mũ trên Hình~\ref{fig:bigo} cho thấy:
 \toprule
 \textbf{Giai đoạn} & \textbf{Thành phần / Hàm nổi bật} & \textbf{Thời gian tích lũy} & \textbf{Tỷ trọng / Bộ nhớ đỉnh} \\
 \midrule
-\multirow{3}{*}{OASIS Train ($4.644\text{s}$)}
- & \texttt{scipy.optimize.\_minimize\_slsqp} (60 lần) & $4.465\text{s}$ & $96.1\%$ \\
- & \quad -- \texttt{\_eval\_constraint} \& \texttt{approx\_derivative} & $2.000\text{s}$ & $43.1\%$ \\
- & \quad -- \texttt{OASIS.\_build\_rbf\_constraint.<fun>} & $0.701\text{s}$ & $15.1\%$ \\
+\multirow{3}{*}{OASIS Train ($4.677\text{s}$)}
+ & \texttt{scipy.optimize.\_minimize\_slsqp} (60 lần) & $\approx 4.50\text{s}$ & $\approx 96\%$ \\
+ & \quad -- \texttt{\_eval\_constraint} \& \texttt{approx\_derivative} & $2.022\text{s}$ & $43.2\%$ \\
+ & \quad -- \texttt{OASIS.\_build\_rbf\_constraint.<fun>} & $0.698\text{s}$ & $14.9\%$ \\
 \midrule
-\multirow{3}{*}{OASIS Inference ($1.174\text{s}$)}
- & \texttt{ABC.rho} (gồm \texttt{stimulate} \& \texttt{summary\_statistics}) & $1.040\text{s}$ & $88.6\%$ \\
- & \texttt{sklearn.svm.\_dense\_decision\_function} & $0.070\text{s}$ & $6.0\%$ \\
- & Xử lý lọc mảng trong \texttt{\_filter\_and\_verify} & $0.062\text{s}$ & $5.3\%$ \\
+\multirow{3}{*}{OASIS Inference ($1.108\text{s}$)}
+ & \texttt{ABC.rho} (gồm \texttt{stimulate} \& \texttt{summary\_statistics}) & $0.982\text{s}$ & $88.6\%$ \\
+ & \texttt{sklearn.svm.\_dense\_decision\_function} & $0.066\text{s}$ & $6.0\%$ \\
+ & Xử lý lọc mảng trong \texttt{\_filter\_and\_verify} & $0.060\text{s}$ & $5.4\%$ \\
 \midrule
 \multirow{3}{*}{Peak Memory (\texttt{tracemalloc})}
  & \texttt{Pure\_ABCRejection} ($M=50{,}000$) & -- & $888.6\text{ KB}$ \\
- & \texttt{OASIS Train} ($N_{\mathrm{tr}}=110$) & -- & $100.8\text{ KB}$ \\
+ & \texttt{OASIS Train} ($N_{\mathrm{tr}}=110$) & -- & $99.8\text{ KB}$ \\
  & \texttt{OASIS Inference} ($M=50{,}000$ theo lô) & -- & $3{,}127.9\text{ KB}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Số liệu Bảng~\ref{tab:profile_mem} xác nhận hai nhận định quan trọng: (i) trong pha Train, gần như toàn bộ thời gian ($96.1\%$) nằm ở việc giải bài toán SLSQP lặp lại 60 lần chứ không nằm ở \texttt{SVC.fit}; (ii) trong pha Inference, chi phí phân loại của SVM chỉ chiếm $6.0\%$ ($0.070\text{s}$ cho $50{,}000$ điểm), phần lớn thời gian còn lại ($88.6\%$) vẫn là kiểm định lại bằng hàm mô phỏng \texttt{rho} cho các ứng viên vượt lọc mềm. Về bộ nhớ, \texttt{OASIS Inference} tiêu tốn $3{,}127.9\text{ KB}$ khi dự đoán một lô $50{,}000$ điểm cùng lúc (có thể thu nhỏ tùy ý bằng kích thước lô \texttt{batch\_size} trong \texttt{run\_anytime}).
+Số liệu Bảng~\ref{tab:profile_mem} xác nhận hai nhận định quan trọng: (i) trong pha Train, gần như toàn bộ thời gian ($\approx 96\%$) nằm ở việc giải bài toán SLSQP lặp lại 60 lần chứ không nằm ở \texttt{SVC.fit}; (ii) trong pha Inference, chi phí phân loại của SVM chỉ chiếm $6.0\%$ ($0.066\text{s}$ cho $50{,}000$ điểm), phần lớn thời gian còn lại ($88.6\%$) vẫn là kiểm định lại bằng hàm mô phỏng \texttt{rho} cho các ứng viên vượt lọc mềm. Về bộ nhớ, \texttt{OASIS Inference} tiêu tốn $3{,}127.9\text{ KB}$ khi dự đoán một lô $50{,}000$ điểm cùng lúc (có thể thu nhỏ tùy ý bằng kích thước lô \texttt{batch\_size} trong \texttt{run\_adaptive}).
 
 % ==============================================================================
 \section{Kết quả thực nghiệm}
@@ -319,7 +323,7 @@ Lotka--Volterra ($101\times 101$) & $30.714$ & $0.116$ & $0.9983$ & $0.9888$ & $
 Bảng~\ref{tab:oasis_2d}, Hình~\ref{fig:oasis_2d} và Hình~\ref{fig:lotka_volterra} xác nhận tính tương thích ngược và hiệu quả của \texttt{OASIS} mới: trên các tập giải tích 2D, IoU được giữ vững ($0.8931\text{--}0.9800$, Accuracy $97.36\%\text{--}99.27\%$); trên bài toán hệ ODE Lotka--Volterra, 400 điểm học chủ động tập trung chính xác dọc theo biên phi tuyến, đạt độ chính xác $99.83\%$ ($\mathrm{IoU}=0.9888$) chỉ với $235$ support vectors và thời gian hiệu chỉnh Platt $0.116\text{s}$.
 
 \subsection{Đối chiếu lọc mềm và biên cứng trên bài toán HMM ngắn ($L=20, \varepsilon=2$)}
-Xét chuỗi quan sát chuẩn dài $L=20$ từ Sunnåker và cộng sự~\cite{sunnaker2013abc}: \texttt{"AAAABAABBAAAAAABAAAA"} (sinh từ $\theta=0.25$, $S_{\text{obs}}=6$, dung sai $\varepsilon=2$). Trong chế độ này, khoảng cách giữa Target ABC Posterior và True Posterior (tầng sai số xấp xỉ ABC) đo được là $\mathrm{TVD}_{\text{floor}} = 0.3005$ ($W_1 = 0.1350$), với tỷ lệ chấp nhận giới hạn lên tới $35.27\%$.
+Xét chuỗi quan sát chuẩn dài $L=20$ từ Sunnåker và cộng sự~\cite{sunnaker2013abc}: \texttt{"AAAABAABBAAAAAABAAAA"} (sinh từ $\theta=0.25$, $S_{\text{obs}}=6$, dung sai $\varepsilon=2$). Trong chế độ này, khoảng cách giữa Target ABC Posterior và True Posterior (tầng sai số xấp xỉ ABC) đo được là $\mathrm{TVD}_{\text{floor}} = 0.2988$ ($W_1 = 0.1340$), với tỷ lệ chấp nhận giới hạn lên tới $35.32\%$.
 
 \begin{table}[H]
 \centering
@@ -329,9 +333,9 @@ Xét chuỗi quan sát chuẩn dài $L=20$ từ Sunnåker và cộng sự~\cite{
 \toprule
 \textbf{Phương pháp} & \textbf{Số mẫu nhận} & \textbf{Lần gọi Inf} & \textbf{Thời gian Inf (s)} & \textbf{TVD vs Target} & \textbf{$W_1$ vs Target} \\
 \midrule
-\texttt{Pure\_ABCRejection} & $7{,}115$ & $20{,}000$ & $0.5244$ & $0.0182$ & $0.0030$ \\
-\texttt{OASIS} Lọc mềm ($\tau=0.05$) + Kiểm định & $7{,}102$ & $20{,}000$ & $0.6137$ & $\mathbf{0.0150}$ & $0.0042$ \\
-\texttt{OASIS} Biên cứng (\texttt{predict == 1}) & $6{,}667$ & $0$ & -- & $0.3475$ & $0.1401$ \\
+\texttt{Pure\_ABCRejection} & $7{,}115$ & $20{,}000$ & $0.4929$ & $0.0192$ & $0.0030$ \\
+\texttt{OASIS} Lọc mềm ($\tau=0.05$) + Kiểm định & $7{,}102$ & $20{,}000$ & $0.5953$ & $\mathbf{0.0157}$ & $0.0052$ \\
+\texttt{OASIS} Biên cứng (\texttt{predict == 1}) & $6{,}667$ & $0$ & -- & $0.3461$ & $0.1391$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -339,20 +343,20 @@ Xét chuỗi quan sát chuẩn dài $L=20$ từ Sunnåker và cộng sự~\cite{
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{../figure/abc_hmm_regimes_comparison.png}
-    \caption{\textbf{Trái ($L=20, \varepsilon=2$):} So sánh dạng phân phối thu được — biên cứng làm bẹt đỉnh thành phân phối đều ($\mathrm{TVD}=0.348$), trong khi lọc mềm + kiểm định lại khớp sát Target ABC Posterior ($\mathrm{TVD}=0.015$). \textbf{Phải ($L=200, \varepsilon=4$):} Xác suất chấp nhận thực nghiệm và đường cong Platt scaling $\hat{p}(\theta)$ cắt miền vô vọng $\theta > 0.41$ tại ngưỡng $\tau = 0.05$.}
+    \caption{\textbf{Trái ($L=20, \varepsilon=2$):} So sánh dạng phân phối thu được — biên cứng làm bẹt đỉnh thành phân phối đều ($\mathrm{TVD}=0.346$), trong khi lọc mềm + kiểm định lại khớp sát Target ABC Posterior ($\mathrm{TVD}=0.016$). \textbf{Phải ($L=200, \varepsilon=4$):} Xác suất chấp nhận thực nghiệm và đường cong Platt scaling $\hat{p}(\theta)$ cắt miền vô vọng $\theta > 0.405$ tại ngưỡng $\tau = 0.05$.}
     \label{fig:regimes}
 \end{figure}
 
 Hai kết luận quan trọng được rút ra từ Bảng~\ref{tab:l20_ablation} và Hình~\ref{fig:regimes}:
 \begin{enumerate}
-    \item Dùng biên cứng (\texttt{predict == 1}) phá hủy hoàn toàn cấu trúc phân phối hậu nghiệm ($\mathrm{TVD}=0.3475$), còn cơ chế lọc mềm + kiểm định lại bảo toàn chính xác mật độ hậu nghiệm mục tiêu ($\mathrm{TVD}=0.0150$).
+    \item Dùng biên cứng (\texttt{predict == 1}) phá hủy hoàn toàn cấu trúc phân phối hậu nghiệm ($\mathrm{TVD}=0.3461$), còn cơ chế lọc mềm + kiểm định lại bảo toàn chính xác mật độ hậu nghiệm mục tiêu ($\mathrm{TVD}=0.0157$).
     \item Trên bài toán đồ chơi $L=20, \varepsilon=2$, xác suất chấp nhận thực tế ở tận $\theta=0.95$ vẫn xấp xỉ $4.2\%\text{--}5.2\%$. Do đó, một bộ hiệu chỉnh Platt scaling chính xác tại $\tau = 0.05$ giữ lại $\approx 100\%$ miền $[0, 1]$ nhằm tránh cắt cụt đuôi phân phối. Điều này giải thích một cách nhất quán vì sao OASIS không tạo tăng tốc trên bài toán quá rộng và ít thông tin $L=20, \varepsilon=2$.
 \end{enumerate}
 
 \subsection{Hội tụ thời gian thực trên bài toán HMM dài ($L=200, \varepsilon=4$)}
-Theo đúng gợi ý trong~\cite{sunnaker2013abc} (tr.~3), khi kéo dài chuỗi quan sát lên $L=200$ (sinh với $\theta=0.25, \gamma=0.8$, thu được $S_{\text{obs}}=64$, $\varepsilon=4$), hậu nghiệm tập trung rõ rệt về vùng $\theta$ nhỏ và tỷ lệ chấp nhận toàn miền giảm xuống còn $6.27\%$ ($\mathrm{TVD}_{\text{floor}} = 0.4840$, $W_1 = 0.0587$). Lúc này các vùng $\theta > 0.35$ có xác suất chấp nhận gần như bằng $0$, là bối cảnh lý tưởng cho bộ tiền lọc OASIS.
+Theo đúng gợi ý trong~\cite{sunnaker2013abc} (tr.~3), khi kéo dài chuỗi quan sát lên $L=200$ (sinh với $\theta=0.25, \gamma=0.8$, thu được $S_{\text{obs}}=64$, $\varepsilon=4$), hậu nghiệm tập trung rõ rệt về vùng $\theta$ nhỏ và tỷ lệ chấp nhận toàn miền giảm xuống còn $6.32\%$ ($\mathrm{TVD}_{\text{floor}} = 0.4851$, $W_1 = 0.0588$). Lúc này các vùng $\theta > 0.35$ có xác suất chấp nhận gần như bằng $0$, là bối cảnh lý tưởng cho bộ tiền lọc OASIS.
 
-Chúng tôi chạy thử nghiệm hội tụ theo thời gian thực (\texttt{run\_anytime}) với $M = 150{,}000$ ứng viên (lô $3{,}000$ mẫu), lặp qua 5 hạt giống ngẫu nhiên $\text{seed} \in \{0,1,2,3,4\}$, cấu hình OASIS dùng $N_{\text{init}}=50, N_{\text{extra}}=60$ ($N_{\mathrm{tr}}=110$), $C=0.5, \gamma=2.0, \tau=0.05$.
+Chúng tôi chạy thử nghiệm hội tụ theo thời gian thực (\texttt{run\_adaptive} với \texttt{stop\_tol=None}) qua $M = 150{,}000$ ứng viên (lô $3{,}000$ mẫu), lặp qua 5 hạt giống ngẫu nhiên $\text{seed} \in \{0,1,2,3,4\}$, cấu hình OASIS dùng $N_{\text{init}}=50, N_{\text{extra}}=60$ ($N_{\mathrm{tr}}=110$), $C=0.5, \gamma=2.0, \tau=0.05$.
 
 \begin{table}[H]
 \centering
@@ -362,15 +366,15 @@ Chúng tôi chạy thử nghiệm hội tụ theo thời gian thực (\texttt{ru
 \toprule
 \textbf{Chỉ số đánh giá} & \textbf{\texttt{Pure\_ABCRejection}} & \textbf{\texttt{OASIS + ABC} ($\tau=0.05$)} \\
 \midrule
-Thời gian Train OASIS (s) & $0$ & $2.392 \pm 0.541$ ($N_{\mathrm{sv}} = 25.2$) \\
+Thời gian Train OASIS (s) & $0$ & $1.804 \pm 0.561$ ($N_{\mathrm{sv}} = 25.2$) \\
 Tỷ lệ lọt lọc mềm ($\alpha$) & $1.000$ & $0.592 \pm 0.223$ \\
-Thời gian Inference (s) & $7.281$ & $\mathbf{5.492}$ (nhanh hơn $\mathbf{1.33\times}$) \\
-Tổng thời gian Train + Inf (s) & $7.281$ & $7.884$ \\
+Thời gian Inference (s) & $4.491$ & $\mathbf{2.972}$ (nhanh hơn $\mathbf{1.51\times}$) \\
+Tổng thời gian Train + Inf (s) & $4.491$ & $4.776$ \\
 Số lần gọi \texttt{stimulate()} pha Inf & $150{,}000$ & $\mathbf{88{,}795.4}$ (giảm $\mathbf{40.8\%}$) \\
 Số mẫu chấp nhận cuối & $9{,}468.6$ & $9{,}465.4$ (recall $\mathbf{99.97\%}$) \\
-Thông lượng mẫu chấp nhận (mẫu/giây, Inf) & $1{,}300.5$ & $\mathbf{1{,}723.5}$ \\
-Sai số $\mathrm{TVD}$ vs Target ABC cuối & $0.0087$ & $0.0104$ \\
-Sai số $W_1$ vs Target ABC cuối & $0.00100$ & $\mathbf{0.00066}$ \\
+Thông lượng mẫu chấp nhận (mẫu/giây, Inf) & $2{,}108.3$ & $\mathbf{3{,}184.4}$ \\
+Sai số $\mathrm{TVD}$ vs Target ABC cuối & $0.0075$ & $0.0086$ \\
+Sai số $W_1$ vs Target ABC cuối & $0.00093$ & $\mathbf{0.00062}$ \\
 Số lần gọi Inf đạt mốc $\mathrm{TVD} < 0.03$ & $9{,}000$ & $\mathbf{7{,}119.8}$ \\
 \bottomrule
 \end{tabular}
@@ -390,12 +394,45 @@ Số lần gọi Inf đạt mốc $\mathrm{TVD} < 0.03$ & $9{,}000$ & $\mathbf{7
     \label{fig:l200_post}
 \end{figure}
 
-Từ Bảng~\ref{tab:l200_summary}, Hình~\ref{fig:anytime} và Hình~\ref{fig:l200_post}, có thể rút ra bốn nhận xét định lượng rõ ràng:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{../figure/abc_metrics_dashboard.png}
+    \caption{Trực quan hóa các chỉ số đánh giá chính trên $L=200, \varepsilon=4$ (5 seeds): (a) thời gian pha Inference và tổng Train+Inf, (b) số lần gọi \texttt{stimulate()} pha Inf, (c) thông lượng mẫu chấp nhận/giây và sai số TVD cuối.}
+    \label{fig:metrics_dash}
+\end{figure}
+
+Từ Bảng~\ref{tab:l200_summary}, Hình~\ref{fig:anytime}, Hình~\ref{fig:l200_post} và Hình~\ref{fig:metrics_dash}, có thể rút ra bốn nhận xét định lượng rõ ràng:
 \begin{enumerate}
-    \item \textbf{Bảo toàn chính xác hậu nghiệm với $99.97\%$ recall:} OASIS lọc bỏ $40.8\%$ ứng viên vô vọng nhưng vẫn thu được trung bình $9{,}465.4$ mẫu so với $9{,}468.6$ mẫu của Pure ABC, đạt $\mathrm{TVD} = 0.0104$ và $W_1 = 0.00066$ (thậm chí thấp hơn $W_1 = 0.00100$ của Pure ABC). Trong khi đó, do đỉnh xác suất chấp nhận thực tế $< 0.5$, cách dùng biên cứng (\texttt{predict == 1}) trả về tập rỗng ($\mathrm{TVD}=1.0$).
-    \item \textbf{Hiệu quả ở pha Inference và độ phức tạp Oracle:} Thông lượng tạo mẫu hậu nghiệm ở pha Inference tăng từ $1{,}300.5$ lên $1{,}723.5$ mẫu/giây ($1.33\times$). Để đạt ngưỡng hội tụ $\mathrm{TVD} < 0.03$, OASIS chỉ cần $7{,}119.8$ lần gọi \texttt{stimulate()} ở pha suy luận so với $9{,}000$ lần của Pure ABC.
-    \item \textbf{Phân tích điểm hòa vốn (Break-even analysis):} Tại $M=150{,}000$, tổng thời gian của OASIS ($2.392 + 5.492 = 7.884\text{s}$) tiệm cận sát Pure ABC ($7.281\text{s}$). Từ công thức~\eqref{eq:breakeven} với tốc độ tiết kiệm thực đo $(7.281 - 5.492)/150{,}000 = 1.19 \times 10^{-5}\text{ s/ứng viên}$, điểm hòa vốn nằm tại $M^* \approx 200{,}500$ ứng viên. Trong thực tế, nếu hàm mô phỏng là hệ phương trình vi phân hoặc mô hình đa tác nhân có $C_{\text{sim}}$ lớn hơn vài bậc so với HMM đơn giản bằng NumPy, chi phí $T_{\text{train}} \approx 2.4\text{s}$ sẽ được bù đắp rất sớm chỉ sau vài nghìn ứng viên.
+    \item \textbf{Bảo toàn chính xác hậu nghiệm với $99.97\%$ recall:} OASIS lọc bỏ $40.8\%$ ứng viên vô vọng nhưng vẫn thu được trung bình $9{,}465.4$ mẫu so với $9{,}468.6$ mẫu của Pure ABC, đạt $\mathrm{TVD} = 0.0086$ và $W_1 = 0.00062$ (thấp hơn $W_1 = 0.00093$ của Pure ABC). Trong khi đó, do đỉnh xác suất chấp nhận thực tế $< 0.5$, cách dùng biên cứng (\texttt{predict == 1}) trả về tập rỗng ($\mathrm{TVD}=1.0$).
+    \item \textbf{Hiệu quả ở pha Inference và độ phức tạp Oracle:} Thông lượng tạo mẫu hậu nghiệm ở pha Inference tăng từ $2{,}108.3$ lên $3{,}184.4$ mẫu/giây ($1.51\times$). Để đạt ngưỡng hội tụ $\mathrm{TVD} < 0.03$, OASIS chỉ cần $7{,}119.8$ lần gọi \texttt{stimulate()} ở pha suy luận so với $9{,}000$ lần của Pure ABC.
+    \item \textbf{Phân tích điểm hòa vốn (Break-even analysis):} Tại $M=150{,}000$, tổng thời gian của OASIS ($1.804 + 2.972 = 4.776\text{s}$) đã tiệm cận sát Pure ABC ($4.491\text{s}$). Từ công thức~\eqref{eq:breakeven}, điểm hòa vốn ngoại suy nằm tại $M^* \approx 178{,}158$ ứng viên. Trong thực tế, nếu hàm mô phỏng là hệ phương trình vi phân hoặc mô hình đa tác nhân có $C_{\text{sim}}$ lớn hơn vài bậc so với HMM đơn giản bằng NumPy, chi phí $T_{\text{train}} \approx 1.8\text{s}$ sẽ được bù đắp rất sớm chỉ sau vài nghìn ứng viên.
 \end{enumerate}
+
+\subsection{Tự dừng bằng Split-half $W_1$ không cần phân phối đích}
+Để kiểm chứng kịch bản thực tế (khi không có Target ABC Posterior làm mốc dừng), chúng tôi bật cơ chế tự dừng trên \texttt{run\_adaptive} cho cả hai thuật toán với \texttt{stop\_tol=0.0025}, \texttt{patience=2}, \texttt{min\_accepted=500}, \texttt{check\_growth=0.15} qua cùng 5 seeds trên $L=200, \varepsilon=4$:
+
+\begin{table}[H]
+\centering
+\caption{Kết quả tự dừng bằng Split-half $W_1$ (\texttt{stop\_tol=0.0025, patience=2}, 5 seeds) và hậu kiểm sai số tại điểm dừng.}
+\label{tab:split_half_stop}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{$T_{\text{stop}}$ Inf (s)} & \textbf{Calls Inf} & \textbf{Số mẫu nhận} & \textbf{Split-half $W_1$} & \textbf{TVD hậu kiểm} & \textbf{$W_1$ hậu kiểm} \\
+\midrule
+\texttt{Pure\_ABCRejection} & $1.796 \pm 1.509$ & $61{,}800$ & $3{,}920.0$ & $0.00213$ & $0.0143$ & $0.00132$ \\
+\texttt{OASIS + ABC} & $1.891 \pm 1.867$ & $\mathbf{57{,}429}$ & $\mathbf{5{,}470.4}$ & $0.00193$ & $\mathbf{0.0130}$ & $\mathbf{0.00099}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{../figure/abc_split_half_stopping.png}
+    \caption{Thử nghiệm tự dừng bằng Split-half $W_1$ (\texttt{stop\_tol=0.0025}, 5 seeds): (a) quá trình giảm của Split-half $W_1$ theo thời gian Inference, (b) đối chiếu thời gian dừng, số lần gọi \texttt{stimulate()} và TVD hậu kiểm tại điểm tự dừng.}
+    \label{fig:split_half}
+\end{figure}
+
+Bảng~\ref{tab:split_half_stop} và Hình~\ref{fig:split_half} cho thấy điều kiện tự dừng nội tại Split-half $W_1$ hoạt động nhất quán và trung thực: chi phí kiểm tra dừng rất nhỏ (trung bình chỉ $5.4\text{--}7.6\text{ ms}$ nhờ kiểm tra theo tỷ lệ \texttt{check\_growth=0.15}), và tại thời điểm tự dừng, cả hai phương pháp đều đã thực sự hội tụ sát Target ABC Posterior ($\mathrm{TVD}=0.0130$ cho OASIS so với $0.0143$ của Pure ABC; $W_1=0.00099$ so với $0.00132$). Đặc biệt, OASIS cần ít lần mô phỏng hơn ($57{,}429$ vs $61{,}800$) nhưng thu được nhiều mẫu hậu nghiệm hơn $+39.6\%$ ($5{,}470.4$ vs $3{,}920.0$).
 
 % ==============================================================================
 \section{Kết luận và Hướng phát triển}
@@ -405,8 +442,8 @@ Từ Bảng~\ref{tab:l200_summary}, Hình~\ref{fig:anytime} và Hình~\ref{fig:l
 Báo cáo đã hoàn thiện quy trình lý thuyết, mã nguồn và thực nghiệm cho hệ thống kết hợp \textbf{OASIS--ABC}:
 \begin{itemize}
     \item Khắc phục thành công bản chất nhiễu nhãn Bernoulli của ABC trong \texttt{src/OASIS.py} thông qua soft-margin $C$, tối ưu SLSQP với gradient giải tích (tăng tốc huấn luyện $>16\times$) và hiệu chỉnh xác suất Platt scaling một lần sau học chủ động.
-    \item Khẳng định tính đúng đắn của nguyên tắc \textbf{lọc mềm + kiểm định lại} trong \texttt{src/ABC.py}: bảo toàn tuyệt đối phân phối hậu nghiệm mục tiêu ($\mathrm{TVD}=0.0104$, recall $99.97\%$), tránh được sai lệch bẹt phân phối hoặc sụp đổ tập rỗng của biên cứng.
-    \item Cung cấp đầy đủ bức tranh về hội tụ thời gian thực (multi-seed) và độ phức tạp thuật toán (lý thuyết Big-$O$, Empirical Big-$O$ $\beta_{\text{inf}} \approx 1.016$, \texttt{cProfile} chỉ ra $96.1\%$ thời gian train nằm ở SLSQP và $88.6\%$ thời gian inference nằm ở \texttt{rho}, \texttt{tracemalloc} đỉnh $3.13\text{ MB}$).
+    \item Khẳng định tính đúng đắn của nguyên tắc \textbf{lọc mềm + kiểm định lại} cùng kiến trúc tách pha \texttt{train}/\texttt{run\_fixed}/\texttt{run\_adaptive} trong \texttt{src/ABC.py}: bảo toàn tuyệt đối phân phối hậu nghiệm mục tiêu ($\mathrm{TVD}=0.0086$, recall $99.97\%$), hỗ trợ tự dừng bằng Split-half $W_1$ ($\mathrm{TVD}=0.0130$ với $5{,}470.4$ mẫu) mà không bị bẹt đỉnh hay sụp đổ tập rỗng.
+    \item Cung cấp đầy đủ bức tranh về hội tụ thời gian thực (multi-seed) và độ phức tạp thuật toán (lý thuyết Big-$O$, Empirical Big-$O$ $\beta_{\text{inf}} = 0.987$, \texttt{cProfile} chỉ ra $\approx 96\%$ thời gian train nằm ở SLSQP và $88.6\%$ thời gian inference nằm ở \texttt{rho}, \texttt{tracemalloc} đỉnh $3.13\text{ MB}$).
 \end{itemize}
 
 \subsection{Hạn chế và hướng phát triển}
