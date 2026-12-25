@@ -187,7 +187,20 @@ Ngoài ra, nhằm hỗ trợ cả kịch bản đánh giá độ phức tạp th
 % ==============================================================================
 
 \subsection{Phân tích độ phức tạp lý thuyết (Big-$O$)}
-Đặt $d = s$ là số chiều không gian tham số, $C_{\text{sim}}$ là chi phí một lần gọi hàm mô phỏng $\rho(\theta)$, $N_{\mathrm{tr}}$ là tổng số mẫu huấn luyện của OASIS, $N_{\mathrm{sv}} \le N_{\mathrm{tr}}$ là số support vectors sau huấn luyện, $M$ là số ứng viên rút từ tiên nghiệm ở pha suy luận, và $\alpha \in [0, 1]$ là tỷ lệ ứng viên vượt qua bộ lọc mềm $A_\tau$.
+Để biểu diễn tường minh chi phí của cả hai thuật toán, ta quy ước các ký hiệu sau:
+\begin{itemize}
+    \item $d = s$: số chiều của không gian tham số đầu vào $\Omega \subset \mathbb{R}^d$.
+    \item $C_{\text{sim}}$: chi phí thời gian cho một lần gọi hàm mô phỏng và tính khoảng cách $\rho(\theta)$.
+    \item $N_{\text{init}}$: số điểm lấy mẫu ngẫu nhiên khởi tạo ban đầu cho OASIS.
+    \item $N_{\mathrm{tr}}$: tổng số điểm huấn luyện OASIS sau vòng lặp học chủ động ($N_{\mathrm{tr}} = N_{\text{init}} + N_{\text{extra}}$).
+    \item $N_{\mathrm{sv}}$: số vectơ hỗ trợ (support vectors) của mô hình RBF-SVM sau khi huấn luyện ($N_{\mathrm{sv}} \le N_{\mathrm{tr}}$).
+    \item $K_{\text{sqp}}$: số bước lặp tối đa/trung bình của bộ giải tối ưu \texttt{SLSQP} ở mỗi vòng lặp học chủ động.
+    \item $M$: tổng số ứng viên rút từ phân phối tiên nghiệm trong pha suy luận (Inference).
+    \item $B$: kích thước một lô (batch) ứng viên xử lý đồng thời ($B = M$ với \texttt{run\_fixed}).
+    \item $M_{\text{acc}}$: tổng số mẫu hậu nghiệm được chấp nhận cuối cùng ($M_{\text{acc}} \le M$).
+    \item $\alpha \in [0, 1]$: tỷ lệ ứng viên vượt qua bộ lọc mềm $A_\tau = \{\theta : \hat{p}(\theta) \ge \tau\}$.
+    \item $c_{\text{svm}}$: hằng số thời gian cho một phép nhân hạt nhân trên một chiều dữ liệu trong \texttt{predict\_proba}.
+\end{itemize}
 
 \begin{table}[H]
 \centering
@@ -197,15 +210,21 @@ Ngoài ra, nhằm hỗ trợ cả kịch bản đánh giá độ phức tạp th
 \toprule
 \textbf{Thành phần} & \textbf{\texttt{Pure\_ABCRejection}} & \textbf{\texttt{OASIS + ABC}} \\
 \midrule
-Pha Huấn luyện (Train) & $O(1)$ & $O\big(N_{\mathrm{tr}}^3 d \text{--} N_{\mathrm{tr}}^4 + N_{\mathrm{tr}} C_{\text{sim}} + N_{\mathrm{tr}} K_{\text{sqp}} N_{\mathrm{sv}} d\big)$ \\
-Pha Suy luận (Inference) & $O(M \cdot C_{\text{sim}})$ & $O(M N_{\mathrm{sv}} d + \alpha M C_{\text{sim}})$ \\
+Pha Huấn luyện (Train) & $O(1)$ & $O\big(N_{\mathrm{tr}}^3 d \text{--} N_{\mathrm{tr}}^4 d + N_{\mathrm{tr}} C_{\text{sim}} + N_{\mathrm{tr}} K_{\text{sqp}} N_{\mathrm{sv}} d\big)$ \\
+Pha Suy luận (\texttt{run\_fixed}) & $O(M \cdot C_{\text{sim}})$ & $O(M N_{\mathrm{sv}} d + \alpha M C_{\text{sim}})$ \\
 Số lần gọi oracle \texttt{stimulate()} & $M$ & $N_{\mathrm{tr}} + \alpha M$ \\
 Bộ nhớ đỉnh (Space) & $O(B d + M_{\text{acc}} d)$ & $O(N_{\mathrm{tr}}^2 + B N_{\mathrm{sv}} + M_{\text{acc}} d)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Trong pha huấn luyện OASIS, tại mỗi bước $n = N_{\text{init}}, \dots, N_{\mathrm{tr}}-1$, thuật toán fit lại SVM trên $n$ mẫu (tốn $O(n^2 d)$ đến $O(n^3 d)$ tùy tính chất bài toán, tích lũy thành $O(N_{\mathrm{tr}}^3 d \text{--} N_{\mathrm{tr}}^4)$) cộng với chi phí $K_{\text{sqp}}$ bước lặp SLSQP đánh giá tổng RBF $O(N_{\mathrm{sv}} d)$, và một lần hiệu chỉnh Platt scaling ở cuối vòng lặp. Tuy nhiên, nếu xem pha huấn luyện là chi phí một lần (offline), chi phí pha suy luận giảm từ $M C_{\text{sim}}$ xuống còn $M N_{\mathrm{sv}} d + \alpha M C_{\text{sim}}$.
+Cơ sở tính từng hạng mục trong Bảng~\ref{tab:bigo_theory} được giải thích cụ thể như sau:
+\begin{itemize}
+    \item \textbf{Pha Huấn luyện (Train):} \texttt{Pure\_ABCRejection} không huấn luyện mô hình phụ nên tốn $O(1)$. Ngược lại, trong \texttt{OASIS.active\_learning}, vòng lặp chạy $N_{\mathrm{tr}} - N_{\text{init}}$ bước; ở bước thứ $n$, \texttt{SVC.fit} giải bài toán quy hoạch toàn phương trên $n$ điểm tốn từ $O(n^2 d)$ đến $O(n^3 d)$ (tích lũy qua $n=1\dots N_{\mathrm{tr}}$ thành $O(N_{\mathrm{tr}}^3 d \text{--} N_{\mathrm{tr}}^4 d)$), bộ giải \texttt{SLSQP} chạy $K_{\text{sqp}}$ bước đánh giá tổng RBF trên $N_{\mathrm{sv}}$ điểm tốn $O(N_{\mathrm{tr}} K_{\text{sqp}} N_{\mathrm{sv}} d)$, và mỗi điểm được gán nhãn qua hàm $\rho$ đúng một lần nên tổng chi phí mô phỏng là $O(N_{\mathrm{tr}} C_{\text{sim}})$. Việc hiệu chỉnh Platt scaling 5-fold ở cuối vòng lặp tốn thêm một hằng số $O(N_{\mathrm{tr}}^3 d)$, không làm đổi bậc tiệm cận.
+    \item \textbf{Pha Suy luận (\texttt{run\_fixed}):} \texttt{Pure\_ABCRejection} chạy trực tiếp $\rho(\theta)$ trên cả $M$ ứng viên nên tốn $O(M C_{\text{sim}})$. Với \texttt{OASIS + ABC}, bước \texttt{predict\_proba} đánh giá hàm nhân RBF giữa $M$ ứng viên và $N_{\mathrm{sv}}$ vectơ hỗ trợ tốn $O(M N_{\mathrm{sv}} d)$; sau đó chỉ tỷ lệ $\alpha M$ ứng viên vượt ngưỡng $\tau$ mới phải chạy kiểm định lại $\rho(\theta)$, tốn $O(\alpha M C_{\text{sim}})$.
+    \item \textbf{Tự dừng trong \texttt{run\_adaptive} (Split-half $W_1$):} Nếu sắp xếp lại toàn bộ tập mẫu ở mọi batch cố định kích thước $B$, chi phí kiểm tra sẽ tăng thành $O(M^2 \log M / B)$. Nhờ cơ chế chỉ kiểm tra khi mẫu tăng đủ tỷ lệ \texttt{check\_growth} ($15\%$), số lần sắp xếp giảm xuống còn $O(\log M)$, đưa chi phí kiểm tra dừng về $O(M \log M)$.
+    \item \textbf{Bộ nhớ đỉnh (Space):} \texttt{Pure\_ABCRejection} chỉ giữ lô ứng viên hiện tại $O(B d)$ và các mẫu đã chấp nhận $O(M_{\text{acc}} d)$. \texttt{OASIS + ABC} cần thêm ma trận Gram kích thước $N_{\mathrm{tr}} \times N_{\mathrm{tr}}$ khi huấn luyện ($O(N_{\mathrm{tr}}^2)$) và ma trận khoảng cách $B \times N_{\mathrm{sv}}$ khi chấm điểm theo lô ($O(B N_{\mathrm{sv}})$).
+\end{itemize}
 
 Khi tính cả tổng thời gian (\emph{Train + Inference}), \texttt{OASIS + ABC} đạt \textbf{điểm hòa vốn (break-even point)} với \texttt{Pure\_ABCRejection} khi:
 \begin{equation}
