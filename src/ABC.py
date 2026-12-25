@@ -113,21 +113,6 @@ class ABC:
 
     train_oasis = train
 
-    def _resolve_model(self, *, model, n_extra, C, oasis_gamma, oasis_batch_size=1):
-        """Dùng `model` truyền vào hoặc huấn luyện mới nếu chưa có."""
-        if model is None:
-            return self.train(
-                n_extra=n_extra,
-                C=C,
-                oasis_gamma=oasis_gamma,
-                batch_size=oasis_batch_size,
-                calibrate=True,
-            )
-        self.model = model
-        self.execution_time_OASIS = model.execution_time or 0.0
-        self.n_sim_calls_train = getattr(model, "n_evals", 0)
-        return model
-
     def _filter_and_verify(self, candidates, *, model, tau):
         """Lọc mềm theo xác suất hậu nghiệm SVM (probs >= tau) rồi kiểm định lại bằng rho."""
         probs = model.predict_proba(candidates)
@@ -142,37 +127,35 @@ class ABC:
     def run_fixed(
         self,
         *,
-        n_extra=400,
         n_samples=10000,
-        C=0.5,
-        oasis_gamma="scale",
         tau=0.05,
-        oasis_batch_size=1,
         model=None,
     ):
         """
         Chạy 1 batch cố định đúng `n_samples` ứng viên (không overhead dừng sớm).
         Phù hợp cho bài toán fixed-budget và đo Empirical Big-O thuần.
         """
-        model = self._resolve_model(
-            model=model,
-            n_extra=n_extra,
-            C=C,
-            oasis_gamma=oasis_gamma,
-            oasis_batch_size=oasis_batch_size,
-        )
+        active_model = model or self.model
+        if active_model is None:
+            raise ValueError("Chưa có model OASIS, hãy gọi train() trước hoặc truyền `model`.")
+        self.model = active_model
+        train_time = float(getattr(active_model, "execution_time", 0.0) or 0.0)
 
         calls_before_inf = self.n_sim_calls
         start_time = time.perf_counter()
         candidates = self.rng.uniform(
             low=self.low_in, high=self.high_in, size=(n_samples, self.s)
         )
-        n_filtered, accepted = self._filter_and_verify(candidates, model=model, tau=tau)
+        n_filtered, accepted = self._filter_and_verify(
+            candidates, model=active_model, tau=tau
+        )
         end_time = time.perf_counter()
 
         self.eval_overhead_time = 0.0
+        self.execution_time_OASIS = train_time
         self.execution_time_ABC = end_time - start_time
-        self.execution_time = float(self.execution_time_OASIS or 0.0) + self.execution_time_ABC
+        self.execution_time = train_time + self.execution_time_ABC
+        self.n_sim_calls_train = int(getattr(active_model, "n_evals", 0) or 0)
         self.n_sim_calls_inference = self.n_sim_calls - calls_before_inf
         self.pass_rate = n_filtered / max(n_samples, 1)
         self.acceptance_rate = len(accepted) / max(n_samples, 1)
@@ -185,9 +168,27 @@ class ABC:
             if accepted
             else np.empty((0, self.s), dtype=float)
         )
-        return accepted_arr, model
+        return accepted_arr, active_model
 
-    run_ABC = run_fixed
+    def run_ABC(
+        self,
+        *,
+        n_extra=400,
+        n_samples=10000,
+        C=0.5,
+        oasis_gamma="scale",
+        tau=0.05,
+        oasis_batch_size=1,
+    ):
+        """Wrapper tương thích ngược: huấn luyện OASIS rồi chạy 1 batch cố định `n_samples`."""
+        self.train(
+            n_extra=n_extra,
+            C=C,
+            oasis_gamma=oasis_gamma,
+            batch_size=oasis_batch_size,
+            calibrate=True,
+        )
+        return self.run_fixed(n_samples=n_samples, tau=tau)
 
     def run_adaptive(
         self,
@@ -196,9 +197,6 @@ class ABC:
         batch_size=3_000,
         tau=0.05,
         model=None,
-        n_extra=400,
-        C=0.5,
-        oasis_gamma="scale",
         stop_tol=None,
         patience=2,
         min_accepted=400,
@@ -212,15 +210,15 @@ class ABC:
         if total_samples is not None:
             max_samples = total_samples
 
-        model = self._resolve_model(
-            model=model,
-            n_extra=n_extra,
-            C=C,
-            oasis_gamma=oasis_gamma,
-        )
+        active_model = model or self.model
+        if active_model is None:
+            raise ValueError("Chưa có model OASIS, hãy gọi train() trước hoặc truyền `model`.")
+        self.model = active_model
 
-        train_time = float(self.execution_time_OASIS or 0.0)
-        train_calls = int(self.n_sim_calls_train or 0)
+        train_time = float(getattr(active_model, "execution_time", 0.0) or 0.0)
+        train_calls = int(getattr(active_model, "n_evals", 0) or 0)
+        self.execution_time_OASIS = train_time
+        self.n_sim_calls_train = train_calls
         calls_before_inf = self.n_sim_calls
 
         tracker = (
@@ -252,7 +250,7 @@ class ABC:
                 low=self.low_in, high=self.high_in, size=(cur_batch, self.s)
             )
             n_filt, batch_acc = self._filter_and_verify(
-                candidates, model=model, tau=tau
+                candidates, model=active_model, tau=tau
             )
             all_accepted.extend(batch_acc)
             n_done += cur_batch
