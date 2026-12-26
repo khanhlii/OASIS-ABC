@@ -389,22 +389,23 @@ Chúng tôi chạy thử nghiệm hội tụ theo thời gian thực (\texttt{ru
 
 \begin{table}[H]
 \centering
-\caption{Tổng hợp hiệu năng và độ hội tụ trung bình qua 5 seeds trên HMM dài ($L=200, \varepsilon=4, M=150{,}000$).}
+\caption{\textbf{[KẾT QUẢ CHÍNH]} Tổng hợp hiệu năng và độ hội tụ trung bình qua 5 seeds trên HMM dài ($L=200, \varepsilon=4, M=150{,}000$, nguồn: \texttt{results/bang\_tong\_hop\_l200.csv}).}
 \label{tab:l200_summary}
 \begin{tabular}{@{}lrr@{}}
 \toprule
 \textbf{Chỉ số đánh giá} & \textbf{\texttt{Pure\_ABCRejection}} & \textbf{\texttt{OASIS + ABC} ($\tau=0.05$)} \\
 \midrule
-Thời gian Train OASIS (s) & $0$ & $1.804 \pm 0.561$ ($N_{\mathrm{sv}} = 25.2$) \\
+Thời gian Train OASIS (s) & $0$ & $1.858 \pm 0.616$ ($N_{\mathrm{sv}} = 25.2$) \\
 Tỷ lệ lọt lọc mềm ($\alpha$) & $1.000$ & $0.592 \pm 0.223$ \\
-Thời gian Inference (s) & $4.491$ & $\mathbf{2.972}$ (nhanh hơn $\mathbf{1.51\times}$) \\
-Tổng thời gian Train + Inf (s) & $4.491$ & $4.776$ \\
+Thời gian Inference (s) & $6.812$ & $\mathbf{3.181}$ (nhanh hơn $\mathbf{2.14\times}$) \\
+Tổng thời gian Train + Inf (s) & $6.812$ & $\mathbf{5.039}$ \\
 Số lần gọi \texttt{stimulate()} pha Inf & $150{,}000$ & $\mathbf{88{,}795.4}$ (giảm $\mathbf{40.8\%}$) \\
 Số mẫu chấp nhận cuối & $9{,}468.6$ & $9{,}465.4$ (recall $\mathbf{99.97\%}$) \\
-Thông lượng mẫu chấp nhận (mẫu/giây, Inf) & $2{,}108.3$ & $\mathbf{3{,}184.4}$ \\
+Thông lượng mẫu chấp nhận (mẫu/giây, Inf) & $1{,}390.0$ & $\mathbf{2{,}975.8}$ \\
 Sai số $\mathrm{TVD}$ vs Target ABC cuối & $0.0075$ & $0.0086$ \\
 Sai số $W_1$ vs Target ABC cuối & $0.00093$ & $\mathbf{0.00062}$ \\
 Số lần gọi Inf đạt mốc $\mathrm{TVD} < 0.03$ & $9{,}000$ & $\mathbf{7{,}119.8}$ \\
+Điểm hòa vốn ngoại suy $M^*$ (ứng viên) & -- & $\mathbf{76{,}751}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -433,8 +434,8 @@ Số lần gọi Inf đạt mốc $\mathrm{TVD} < 0.03$ & $9{,}000$ & $\mathbf{7
 Từ Bảng~\ref{tab:l200_summary}, Hình~\ref{fig:anytime}, Hình~\ref{fig:l200_post} và Hình~\ref{fig:metrics_dash}, có thể rút ra ba nhận xét định lượng rõ ràng:
 \begin{enumerate}
     \item \textbf{Bảo toàn chính xác hậu nghiệm với $99.97\%$ recall:} OASIS lọc bỏ $40.8\%$ ứng viên vô vọng nhưng vẫn thu được trung bình $9{,}465.4$ mẫu so với $9{,}468.6$ mẫu của Pure ABC, đạt $\mathrm{TVD} = 0.0086$ và $W_1 = 0.00062$ (thấp hơn $W_1 = 0.00093$ của Pure ABC). Trong khi đó, do đỉnh xác suất chấp nhận thực tế $< 0.5$, cách dùng biên cứng (\texttt{predict == 1}) trả về tập rỗng ($\mathrm{TVD}=1.0$).
-    \item \textbf{Hiệu quả ở pha Inference và độ phức tạp Oracle:} Thông lượng tạo mẫu hậu nghiệm ở pha Inference tăng từ $2{,}108.3$ lên $3{,}184.4$ mẫu/giây ($1.51\times$). Để đạt ngưỡng hội tụ $\mathrm{TVD} < 0.03$, OASIS chỉ cần $7{,}119.8$ lần gọi \texttt{stimulate()} ở pha suy luận so với $9{,}000$ lần của Pure ABC.
-    \item \textbf{Phân tích điểm hòa vốn (Break-even analysis):} Tại $M=150{,}000$, tổng thời gian của OASIS ($1.804 + 2.972 = 4.776\text{s}$) đã tiệm cận sát Pure ABC ($4.491\text{s}$). Từ công thức~\eqref{eq:breakeven}, điểm hòa vốn ngoại suy nằm tại $M^* \approx 178{,}158$ ứng viên. Trong thực tế, nếu hàm mô phỏng là hệ phương trình vi phân hoặc mô hình đa tác nhân có $C_{\text{sim}}$ lớn hơn vài bậc so với HMM đơn giản bằng NumPy, chi phí $T_{\text{train}} \approx 1.8\text{s}$ sẽ được bù đắp rất sớm chỉ sau vài nghìn ứng viên.
+    \item \textbf{Hiệu quả ở pha Inference và độ phức tạp Oracle:} Thông lượng tạo mẫu hậu nghiệm ở pha Inference tăng từ $1{,}390.0$ lên $2{,}975.8$ mẫu/giây ($2.14\times$). Để đạt ngưỡng hội tụ $\mathrm{TVD} < 0.03$, OASIS chỉ cần $7{,}119.8$ lần gọi \texttt{stimulate()} ở pha suy luận so với $9{,}000$ lần của Pure ABC.
+    \item \textbf{Phân tích điểm hòa vốn (Break-even analysis):} Tại $M=150{,}000$, tổng thời gian của OASIS ($1.858 + 3.181 = 5.039\text{s}$) đã vượt qua Pure ABC ($6.812\text{s}$). Từ công thức~\eqref{eq:breakeven}, điểm hòa vốn ngoại suy nằm tại $M^* \approx 76{,}751$ ứng viên. Trong thực tế, nếu hàm mô phỏng là hệ phương trình vi phân hoặc mô hình đa tác nhân có $C_{\text{sim}}$ lớn hơn vài bậc so với HMM đơn giản bằng NumPy, chi phí $T_{\text{train}} \approx 1.86\text{s}$ sẽ được bù đắp rất sớm chỉ sau vài nghìn ứng viên.
 \end{enumerate}
 
 \subsection{Tự dừng bằng Split-half $W_1$ không cần phân phối đích}

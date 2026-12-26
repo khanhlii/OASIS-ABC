@@ -35,7 +35,7 @@ Lê Thành Khánh \quad|\quad Lê Hoài Hậu \quad|\quad Dương Đăng Khoa\\
 \maketitle
 
 \begin{abstract}
-Báo cáo nghiên cứu việc tích hợp bộ bao hình học học chủ động \textbf{OASIS} làm bộ tiền lọc không gian tham số cho thuật toán \textbf{ABC Rejection} nhằm giảm số lần gọi trình mô phỏng tốn kém. Khác với bài toán Set Inversion tất định, nhãn chấp nhận của ABC mang nhiễu Bernoulli ở vùng chuyển tiếp. Chúng tôi nâng cấp \texttt{src/OASIS.py} (soft-margin $C$, tối ưu SLSQP bằng gradient giải tích, hiệu chỉnh xác suất Platt scaling đúng một lần), kết hợp cơ chế \textbf{lọc mềm ($\tau=0.05$) + kiểm định lại} cùng kiến trúc tách pha \texttt{train}/\texttt{run\_fixed}/\texttt{run\_adaptive} tự dừng bằng \textbf{Split-half $W_1$} (\texttt{src/ABC.py}, \texttt{src/metrics.py}). Thí nghiệm đa hạt giống trên HMM ($L=200, \varepsilon=4$, 5 seeds) cho thấy OASIS loại bỏ $40.8\%$ số lần gọi hàm mô phỏng (tăng tốc suy luận $1.53\times$, thông lượng $3{,}371.4$ vs $2{,}202.5$ mẫu/giây) với độ phủ $99.97\%$ và sai số $W_1 = 0.00062$ (thấp hơn $0.00093$ của Pure ABC). Báo cáo trình bày đầy đủ phân rã nguồn sai số, độ phức tạp lý thuyết và hồi quy log--log thực nghiệm, bảng quyết định, thí nghiệm nghịch ($L=20$), và khoảng tin cậy $95\%$.
+Báo cáo nghiên cứu việc tích hợp bộ bao hình học học chủ động \textbf{OASIS} làm bộ tiền lọc không gian tham số cho thuật toán \textbf{ABC Rejection} nhằm giảm số lần gọi trình mô phỏng tốn kém. Khác với bài toán Set Inversion tất định, nhãn chấp nhận của ABC mang nhiễu Bernoulli ở vùng chuyển tiếp. Chúng tôi nâng cấp \texttt{src/OASIS.py} (soft-margin $C$, tối ưu SLSQP bằng gradient giải tích, hiệu chỉnh xác suất Platt scaling đúng một lần), kết hợp cơ chế \textbf{lọc mềm ($\tau=0.05$) + kiểm định lại} cùng kiến trúc tách pha \texttt{train}/\texttt{run\_fixed}/\texttt{run\_adaptive} tự dừng bằng \textbf{Split-half $W_1$} (\texttt{src/ABC.py}, \texttt{src/metrics.py}). Thí nghiệm đa hạt giống trên HMM ($L=200, \varepsilon=4$, 5 seeds) cho thấy OASIS loại bỏ $40.8\%$ số lần gọi hàm mô phỏng (tăng tốc suy luận $2.14\times$, thông lượng $2{,}975.8$ vs $1{,}390.0$ mẫu/giây, tổng thời gian Train+Inf $5.039\text{s}$ < $6.812\text{s}$) với độ phủ $99.97\%$ và sai số $W_1 = 0.00062$ (thấp hơn $0.00093$ của Pure ABC). Báo cáo trình bày đầy đủ phân rã nguồn sai số, độ phức tạp lý thuyết và hồi quy log--log thực nghiệm, bảng quyết định, thí nghiệm nghịch ($L=20$), và khoảng tin cậy $95\%$.
 \end{abstract}
 
 % ==============================================================================
@@ -186,16 +186,16 @@ Chúng tôi đo thời gian trung vị (median) qua chế độ 1 batch \texttt{
 \toprule
 \textbf{Pha / Thành phần} & \textbf{Bậc lý thuyết} & \textbf{Độ dốc $\beta_{\text{log-log}}$ ($R^2$)} & \textbf{Nút thắt \texttt{cProfile}} & \textbf{Bộ nhớ đỉnh ($M=50\text{k}$)} \\
 \midrule
-Inference \texttt{Pure\_ABCRejection} & $O(M^1)$ & $\beta = 0.9943$ ($R^2=0.99993$) & $100\%$ tại \texttt{rho/stimulate} & $889.27\text{ KB}$ \\
-Inference \texttt{OASIS + ABC} & $O(M^1)$ & $\beta = 0.9886$ ($R^2=0.99990$) & $88.6\%$ \texttt{rho}, $6.3\%$ \texttt{SVM} & $3{,}127.67\text{ KB}$ \\
-Train \texttt{OASIS} ($N_{\mathrm{tr}} \le 260$) & $O(N_{\mathrm{tr}}^3 \text{--} N_{\mathrm{tr}}^4)$ & $\beta = 1.6575$ ($R^2=0.98238$) & $\approx 96\%$ \texttt{SLSQP} (60 lần) & $92.35\text{ KB}$ \\
+Inference \texttt{Pure\_ABCRejection} & $O(M^1)$ & $\beta = 1.0077$ ($R^2=0.99998$) & $100\%$ tại \texttt{rho/stimulate} & $888.87\text{ KB}$ \\
+Inference \texttt{OASIS + ABC} & $O(M^1)$ & $\beta = 0.9842$ ($R^2=0.99978$) & $88.3\%$ \texttt{rho}, $6.4\%$ \texttt{SVM} & $3{,}127.62\text{ KB}$ \\
+Train \texttt{OASIS} ($N_{\mathrm{tr}} \le 260$) & $O(N_{\mathrm{tr}}^3 \text{--} N_{\mathrm{tr}}^4)$ & $\beta = 1.6413$ ($R^2=0.98420$) & $\approx 96\%$ \texttt{SLSQP} (60 lần) & $88.45\text{ KB}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
 \textbf{Giải thích chênh lệch giữa bậc lý thuyết và độ dốc đo được:}
-(1) Ở pha Inference, độ dốc đo được khớp chặt với bậc lý thuyết $O(M^1)$ ($\beta = 0.9943$ và $0.9886$, $R^2 = 0.9999$), trong đó hệ số hằng số của OASIS nhỏ hơn gần một nửa nhờ $\alpha \approx 0.592$ và \texttt{SVM.predict\_proba} chỉ chiếm $6.3\%$ ($0.067\text{s}$ trên $1.071\text{s}$ tổng của $50{,}000$ điểm). (2) Ở pha Train, $\beta_{\text{train}} = 1.6575$ thấp hơn đáng kể so với bậc tiệm cận $N_{\mathrm{tr}}^3 \text{--} N_{\mathrm{tr}}^4$ vì với $N_{\mathrm{tr}} \le 260$ và $N_{\mathrm{sv}} \approx 3\text{--}36$, chi phí gọi hàm Python/SciPy trong \texttt{SLSQP} (66{,}120 lần gọi hàm ràng buộc trong $4.479\text{s}$) lấn át độ phức tạp giải bài toán toàn phương của \texttt{libsvm}. (3) Bộ nhớ đỉnh của \texttt{OASIS Inference} đạt $3{,}127.67\text{ KB}$ do cấp phát ma trận khoảng cách $B \times N_{\mathrm{sv}}$ cho lô lớn $50{,}000$ điểm (giảm tuyến tính khi giảm \texttt{batch\_size}).
+(1) Ở pha Inference, độ dốc đo được khớp chặt với bậc lý thuyết $O(M^1)$ ($\beta = 1.0077$ và $0.9842$, $R^2 \ge 0.9998$), trong đó hệ số hằng số của OASIS nhỏ hơn gần một nửa nhờ $\alpha \approx 0.592$ và \texttt{SVM.predict\_proba} chỉ chiếm $6.4\%$ ($0.070\text{s}$ trên $1.098\text{s}$ tổng của $50{,}000$ điểm). (2) Ở pha Train, $\beta_{\text{train}} = 1.6413$ thấp hơn đáng kể so với bậc tiệm cận $N_{\mathrm{tr}}^3 \text{--} N_{\mathrm{tr}}^4$ vì với $N_{\mathrm{tr}} \le 260$ và $N_{\mathrm{sv}} \approx 3\text{--}36$, chi phí gọi hàm Python/SciPy trong \texttt{SLSQP} (66{,}120 lần gọi hàm ràng buộc trong $4.608\text{s}$) lấn át độ phức tạp giải bài toán toàn phương của \texttt{libsvm}. (3) Bộ nhớ đỉnh của \texttt{OASIS Inference} đạt $3{,}127.62\text{ KB}$ do cấp phát ma trận khoảng cách $B \times N_{\mathrm{sv}}$ cho lô lớn $50{,}000$ điểm (giảm tuyến tính khi giảm \texttt{batch\_size}).
 
 % ==============================================================================
 \section{Ưu điểm và nhược điểm}
@@ -209,24 +209,25 @@ Train \texttt{OASIS} ($N_{\mathrm{tr}} \le 260$) & $O(N_{\mathrm{tr}}^3 \text{--
 \toprule
 \textbf{Chỉ số đánh giá} & \textbf{\texttt{Pure\_ABCRejection}} & \textbf{\texttt{OASIS + ABC} ($\tau=0.05$)} \\
 \midrule
-Thời gian Train OASIS (s) & $0$ & $1.720 \pm 0.543$ ($N_{\mathrm{sv}} = 25.2$) \\
+Thời gian Train OASIS (s) & $0$ & $1.858 \pm 0.616$ ($N_{\mathrm{sv}} = 25.2$) \\
 Tỷ lệ lọt lọc mềm ($\alpha$) & $1.000$ & $0.592 \pm 0.223$ \\
-Thời gian Inference (s) & $4.299$ & $\mathbf{2.808}$ (nhanh hơn $\mathbf{1.53\times}$) \\
-Tổng thời gian Train + Inf (s) & $\mathbf{4.299}$ & $4.527$ (hòa vốn $M^* \approx 172{,}940$) \\
+Thời gian Inference (s) & $6.812$ & $\mathbf{3.181}$ (nhanh hơn $\mathbf{2.14\times}$) \\
+Tổng thời gian Train + Inf (s) & $6.812$ & $\mathbf{5.039}$ \\
 Số lần gọi \texttt{stimulate()} pha Inf & $150{,}000$ & $\mathbf{88{,}795.4}$ (giảm $\mathbf{40.8\%}$) \\
 Số mẫu chấp nhận cuối & $9{,}468.6$ & $9{,}465.4$ (recall $\mathbf{99.97\%}$) \\
-Thông lượng mẫu/giây (Inf) & $2{,}202.5$ & $\mathbf{3{,}371.4}$ \\
+Thông lượng mẫu/giây (Inf) & $1{,}390.0$ & $\mathbf{2{,}975.8}$ \\
 Sai số $\mathrm{TVD}$ vs Target ABC cuối & $\mathbf{0.0075}$ & $0.0086$ \\
 Sai số $W_1$ vs Target ABC cuối & $0.00093$ & $\mathbf{0.00062}$ \\
 Số lần gọi Inf đạt mốc $\mathrm{TVD} < 0.03$ & $9{,}000$ & $\mathbf{7{,}119.8}$ \\
+Điểm hòa vốn ngoại suy $M^*$ (ứng viên) & -- & $\mathbf{76{,}751}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Ngoài kết quả chính trên HMM dài, kiểm chứng bổ sung trên các bài toán hình học tất định (Hình~\ref{fig:oasis_2d}), hệ ODE Lotka--Volterra (Hình~\ref{fig:lotka_volterra}) và chế độ tự dừng Split-half $W_1$ (Hình~\ref{fig:split_half}) cho thấy:
 \begin{itemize}
-    \item \textbf{Miền 2D \& Lotka--Volterra (\texttt{results/oasis\_benchmarks.csv}):} $P_{\text{circle}}$ đạt $\mathrm{Acc}=0.9927, \mathrm{IoU}=0.9803$ ($0.594\text{s}$); $P_{\text{ring}}$ đạt $\mathrm{Acc}=0.9893, \mathrm{IoU}=0.9405$ ($19.468\text{s}$); $P_{\text{doughnut}}$ đạt $\mathrm{Acc}=0.9736, \mathrm{IoU}=0.8928$ ($19.865\text{s}$); Lotka--Volterra ODE đạt $\mathrm{Acc}=0.9983, \mathrm{IoU}=0.9888$ ($7.636\text{s}, N_{\mathrm{sv}}=235$).
-    \item \textbf{Tự dừng Split-half $W_1$ (\texttt{stop\_tol=0.0025, patience=2}, \texttt{results/bang\_2b\_self\_stop.csv}):} \texttt{OASIS + ABC} dừng sau $57{,}429.0$ lần gọi ($1.841\text{s}$) thu được $5{,}470.4$ mẫu với $\mathrm{TVD}=0.0130, W_1=0.00099$; trong khi \texttt{Pure\_ABCRejection} tốn $61{,}800.0$ lần gọi ($1.775\text{s}$) nhưng chỉ thu được $3{,}920.0$ mẫu ($\mathrm{TVD}=0.0143, W_1=0.00132$).
+    \item \textbf{Miền 2D \& Lotka--Volterra (\texttt{results/oasis\_benchmarks.csv}):} $P_{\text{circle}}$ đạt $\mathrm{Acc}=0.9927, \mathrm{IoU}=0.9803$ ($0.657\text{s}$); $P_{\text{ring}}$ đạt $\mathrm{Acc}=0.9893, \mathrm{IoU}=0.9405$ ($18.958\text{s}$); $P_{\text{doughnut}}$ đạt $\mathrm{Acc}=0.9736, \mathrm{IoU}=0.8928$ ($21.193\text{s}$); Lotka--Volterra ODE đạt $\mathrm{Acc}=0.9983, \mathrm{IoU}=0.9888$ ($7.273\text{s}, N_{\mathrm{sv}}=235$).
+    \item \textbf{Tự dừng Split-half $W_1$ (\texttt{stop\_tol=0.0025, patience=2}, \texttt{results/bang\_2b\_self\_stop.csv}):} \texttt{OASIS + ABC} dừng sau $57{,}429.0$ lần gọi ($1.866\text{s}$) thu được $5{,}470.4$ mẫu với $\mathrm{TVD}=0.0130, W_1=0.00099$; trong khi \texttt{Pure\_ABCRejection} tốn $61{,}800.0$ lần gọi ($1.818\text{s}$) nhưng chỉ thu được $3{,}920.0$ mẫu ($\mathrm{TVD}=0.0143, W_1=0.00132$).
 \end{itemize}
 
 \begin{figure}[H]
@@ -259,8 +260,8 @@ Ngoài kết quả chính trên HMM dài, kiểm chứng bổ sung trên các b�
 \toprule
 \textbf{Phương án} & \textbf{Ưu điểm (kèm số liệu)} & \textbf{Nhược điểm (kèm số liệu)} \\
 \midrule
-\texttt{Pure\_ABCRejection} & Không tốn thời gian train ($0\text{s}$), không rủi ro cắt sót đuôi ($\alpha=1.000$), bộ nhớ thấp ($889.3\text{ KB}$ tại $50\text{k}$), nhanh hơn khi $M$ nhỏ hoặc chuỗi ngắn ($L=20$: $0.497\text{s}$ vs $1.210\text{s}$). & Phải gọi oracle cho $100\%$ ứng viên ($150{,}000$ lần ở $L=200$), thông lượng thấp hơn ($2{,}202.5$ mẫu/s), dừng Split-half thu ít mẫu hơn ($3{,}920.0$ vs $5{,}470.4$). \\
-\texttt{OASIS + ABC} ($\tau=0.05$) & Giảm $40.8\%$ lần gọi \texttt{stimulate()} ($88{,}795.4$), tăng tốc Inference $1.53\times$ ($2.808\text{s}$ vs $4.299\text{s}$), thông lượng $3{,}371.4$ mẫu/s, giữ $99.97\%$ recall, sai số $W_1=0.00062$ (ổn định hơn $8\times$). & Tốn chi phí train ($1.720 \pm 0.543\text{s}$ do SLSQP $\approx 96\%$), tốn thêm RAM khi dự đoán lô lớn ($3{,}127.7\text{ KB}$ tại $50\text{k}$), tỷ lệ lọt $\alpha$ biến thiên theo seed ($0.592 \pm 0.223$, có seed đạt $1.0$). \\
+\texttt{Pure\_ABCRejection} & Không tốn thời gian train ($0\text{s}$), không rủi ro cắt sót đuôi ($\alpha=1.000$), bộ nhớ thấp ($888.9\text{ KB}$ tại $50\text{k}$), nhanh hơn khi $M$ nhỏ hoặc chuỗi ngắn ($L=20$: $0.541\text{s}$ vs $1.221\text{s}$). & Phải gọi oracle cho $100\%$ ứng viên ($150{,}000$ lần ở $L=200$), thông lượng thấp hơn ($1{,}390.0$ mẫu/s), dừng Split-half thu ít mẫu hơn ($3{,}920.0$ vs $5{,}470.4$). \\
+\texttt{OASIS + ABC} ($\tau=0.05$) & Giảm $40.8\%$ lần gọi \texttt{stimulate()} ($88{,}795.4$), tăng tốc Inference $2.14\times$ ($3.181\text{s}$ vs $6.812\text{s}$), thắng cả tổng thời gian ($5.039\text{s}$ < $6.812\text{s}$), thông lượng $2{,}975.8$ mẫu/s, giữ $99.97\%$ recall, $W_1=0.00062$. & Tốn chi phí train ($1.858 \pm 0.616\text{s}$ do SLSQP $\approx 96\%$), tốn thêm RAM khi dự đoán lô lớn ($3{,}127.6\text{ KB}$ tại $50\text{k}$), tỷ lệ lọt $\alpha$ biến thiên theo seed ($0.592 \pm 0.223$, có seed đạt $1.0$). \\
 \bottomrule
 \end{tabular}%
 }
@@ -273,7 +274,7 @@ Ngoài kết quả chính trên HMM dài, kiểm chứng bổ sung trên các b�
 \subsection{Thí nghiệm nghịch: khi \texttt{OASIS + ABC} thua và khi biên cứng sụp đổ ($L=20, \varepsilon=2$)}
 Xét chuỗi ngắn $L=20, \varepsilon=2$ (\texttt{"AAAABAABBAAAAAABAAAA"}, tỷ lệ chấp nhận $35.32\%$, \texttt{results/hmm\_short\_l20.csv}). Ở chế độ này, ngay cả vùng $\theta \approx 0.95$ vẫn có $\mathbb{P}(\rho(\theta)\le 2) \approx 4.2\%\text{--}5.2\%$. Kết quả trên $M=20{,}000$ ứng viên (\texttt{seed=42}) cho thấy hai trường hợp thất bại điển hình:
 \begin{itemize}
-    \item \textbf{Thất bại tổng thời gian của \texttt{OASIS\_ABC\_Soft}:} \texttt{Pure\_ABCRejection} chỉ mất $\mathbf{0.4971\text{s}}$ ($\mathrm{TVD}=0.0192, W_1=0.0030$), trong khi \texttt{OASIS\_ABC\_Soft} tốn tổng $\mathbf{1.2102\text{s}}$ ($0.6112\text{s}$ train + $0.5990\text{s}$ inference, chậm hơn $2.43\times$) và vẫn phải chạy đủ $20{,}000$ lần mô phỏng vì $\hat{p}(\theta) \ge 0.05$ trên hầu như toàn miền $[0,1]$.
+    \item \textbf{Thất bại tổng thời gian của \texttt{OASIS\_ABC\_Soft}:} \texttt{Pure\_ABCRejection} chỉ mất $\mathbf{0.5407\text{s}}$ ($\mathrm{TVD}=0.0192, W_1=0.0030$), trong khi \texttt{OASIS\_ABC\_Soft} tốn tổng $\mathbf{1.2211\text{s}}$ ($0.5467\text{s}$ train + $0.6745\text{s}$ inference, chậm hơn $2.26\times$) và vẫn phải chạy đủ $20{,}000$ lần mô phỏng vì $\hat{p}(\theta) \ge 0.05$ trên hầu như toàn miền $[0,1]$.
     \item \textbf{Thất bại phân phối của \texttt{OASIS\_Hard\_Ref} (\texttt{predict == 1}):} Lấy thẳng vùng dự đoán dương làm hậu nghiệm ($6{,}667$ mẫu, $0$ lần mô phỏng pha Inf) làm phân phối bị bẹt đều, sai số vọt lên $\mathbf{\mathrm{TVD}=0.3461, W_1=0.1391}$ (gấp $22\times$ lọc mềm). Ở chế độ $L=200, \varepsilon=4$, do đỉnh $\mathbb{P}(\rho(\theta)\le 4) < 0.5$, biên cứng còn trả về tập rỗng ($\mathrm{TVD}=1.0$).
 \end{itemize}
 
@@ -294,9 +295,9 @@ Xét chuỗi ngắn $L=20, \varepsilon=2$ (\texttt{"AAAABAABBAAAAAABAAAA"}, tỷ
 \toprule
 \textbf{Đặc tính bài toán đo được (Điều kiện chuyển)} & \textbf{Phương án nên chọn} & \textbf{Bằng chứng từ \texttt{results/}} \\
 \midrule
-Miền chấp nhận rộng ($P_{\text{acc}} > 20\%$ hoặc $P(\rho\le\varepsilon \mid \theta) \ge \tau$ khắp $\Omega$) & \texttt{Pure\_ABCRejection} & $L=20$: $P_{\text{acc}}=35.32\%$, Pure nhanh hơn $2.43\times$ ($0.497\text{s}$ vs $1.210\text{s}$). \\
-Ngân sách ít hơn điểm hòa vốn $M < M^*$ ($C_{\text{sim}}$ rẻ như HMM) & \texttt{Pure\_ABCRejection} & $L=200$: $M^* \approx 172{,}940$; ở $M=150\text{k}$ tổng $4.299\text{s} < 4.527\text{s}$. \\
-Tồn tại miền vô vọng lớn ($\alpha \le 0.7$) và $M > M^*$ hoặc mô phỏng đắt ($C_{\text{sim}}$ cao) & \texttt{OASIS\_ABC\_Soft} ($\tau=0.05$) & $L=200$: $\alpha=0.592$, Inf nhanh hơn $1.53\times$, giảm $40.8\%$ lần gọi \texttt{stimulate()}. \\
+Miền chấp nhận rộng ($P_{\text{acc}} > 20\%$ hoặc $P(\rho\le\varepsilon \mid \theta) \ge \tau$ khắp $\Omega$) & \texttt{Pure\_ABCRejection} & $L=20$: $P_{\text{acc}}=35.32\%$, Pure nhanh hơn $2.26\times$ ($0.541\text{s}$ vs $1.221\text{s}$). \\
+Ngân sách ít hơn điểm hòa vốn $M < M^*$ ($C_{\text{sim}}$ rẻ như HMM) & \texttt{Pure\_ABCRejection} & $L=200$: điểm hòa vốn $M^* \approx 76{,}751$ ứng viên (khi $M < M^*$, phí train $1.858\text{s}$ chưa kịp hoàn vốn). \\
+Tồn tại miền vô vọng lớn ($\alpha \le 0.7$) và $M > M^*$ hoặc mô phỏng đắt ($C_{\text{sim}}$ cao) & \texttt{OASIS\_ABC\_Soft} ($\tau=0.05$) & $L=200, M=150\text{k} > M^*$: $\alpha=0.592$, Inf nhanh hơn $2.14\times$, tổng Train+Inf nhanh hơn ($5.039\text{s} < 6.812\text{s}$), giảm $40.8\%$ lần gọi \texttt{stimulate()}. \\
 Không biết trước phân phối đích và cần dừng thích nghi tại sai số ổn định & \texttt{OASIS\_ABC\_SelfStop} & \texttt{stop\_tol=0.0025}: nhận $5{,}470.4$ mẫu (nhiều hơn $39.6\%$), $\mathrm{TVD}=0.0130$. \\
 \bottomrule
 \end{tabular}%
@@ -336,7 +337,7 @@ Không biết trước phân phối đích và cần dừng thích nghi tại sa
 % ==============================================================================
 
 \begin{itemize}
-    \item \textbf{Đối chiếu dự đoán sai và hạn chế hiện tại:} Ban đầu dễ kỳ vọng OASIS luôn giảm thời gian ở mọi kích thước dữ liệu; tuy nhiên thí nghiệm nghịch $L=20$ cho thấy khi $P(\text{acc})$ cao và hàm mô phỏng quá rẻ ($\approx 30\text{--}50\,\mu\text{s}$ như HMM bằng NumPy), điểm hòa vốn lên tới $M^* \approx 172{,}940$ ứng viên. Ngoài ra, $96\%$ thời gian huấn luyện bị nút thắt bởi \texttt{SLSQP}, và với $N_{\mathrm{tr}}=110$ trên bài toán ngẫu nhiên, tỷ lệ lọt lọc $\alpha$ còn dao động giữa các seed ($0.3878$ ở seed $0$ tới $1.0000$ ở seed $3$). *(Ghi chú: Tệp \texttt{du\_doan.md} chưa lập riêng trong đợt này theo thống nhất của nhóm.)*
+    \item \textbf{Đối chiếu dự đoán sai và hạn chế hiện tại:} Ban đầu dễ kỳ vọng OASIS luôn giảm thời gian ở mọi kích thước dữ liệu; tuy nhiên thí nghiệm nghịch $L=20$ cho thấy khi $P(\text{acc})$ cao và hàm mô phỏng quá rẻ ($\approx 30\text{--}50\,\mu\text{s}$ như HMM bằng NumPy), điểm hòa vốn vẫn cần $M^* \approx 76{,}751$ ứng viên để bù chi phí khởi tạo và huấn luyện. Ngoài ra, $96\%$ thời gian huấn luyện bị nút thắt bởi \texttt{SLSQP}, và với $N_{\mathrm{tr}}=110$ trên bài toán ngẫu nhiên, tỷ lệ lọt lọc $\alpha$ còn dao động giữa các seed ($0.3878$ ở seed $0$ tới $1.0000$ ở seed $3$). *(Ghi chú: Tệp \texttt{du\_doan.md} chưa lập riêng trong đợt này theo thống nhất của nhóm.)*
     \item \textbf{Điều sẽ làm khác ở bước tiếp theo:} (1) Áp dụng trên trình mô phỏng đắt đỏ thật (hệ ODE/PDE đa chiều) nơi $C_{\text{sim}}$ lớn hơn $10^2\text{--}10^4\times$ để điểm hòa vốn giảm xuống chỉ vài nghìn mẫu; (2) Dùng Batch Active Learning (\texttt{batch\_size} $> 1$) hoặc tìm biên bằng chia đôi/xấp xỉ nhanh để giảm số lần gọi \texttt{SLSQP}; (3) Lấy mẫu lặp lại $k$ lần tại mỗi điểm huấn luyện ở vùng chuyển tiếp để giảm phương sai nhãn Bernoulli trước khi hiệu chỉnh Platt.
 \end{itemize}
 

@@ -1,4 +1,4 @@
 thanh_phan,n_samples,peak_bytes,peak_kb
-Pure_ABC_run_fixed,50000,910614,889.27
-OASIS_train,110,94567,92.35
-OASIS_ABC_run_fixed,50000,3202730,3127.67
+Pure_ABC_run_fixed,50000,910206,888.87
+OASIS_train,110,90571,88.45
+OASIS_ABC_run_fixed,50000,3202684,3127.62

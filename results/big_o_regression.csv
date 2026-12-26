@@ -1,4 +1,4 @@
 pha,n_sizes,beta_loglog,beta_stderr,r2_loglog,beta_curvefit
-Inference_Pure_ABC,6,0.9943,0.0041,0.99993,0.9942
-Inference_OASIS_ABC,6,0.9886,0.0048,0.9999,0.9845
-Train_OASIS_Active,6,1.6575,0.111,0.98238,1.3884
+Inference_Pure_ABC,6,1.0077,0.0023,0.99998,0.9976
+Inference_OASIS_ABC,6,0.9842,0.0072,0.99978,0.9933
+Train_OASIS_Active,6,1.6413,0.104,0.9842,1.3874

@@ -60,8 +60,8 @@ python scripts/run_all.py --config config.yaml
 
 - **Hoặc chạy trực tiếp bằng tay:** Mở và *Run All* lần lượt [Notebook/OASIS.ipynb](Notebook/OASIS.ipynb) rồi [Notebook/ABC_cai_tien.ipynb](Notebook/ABC_cai_tien.ipynb). Cả hai notebook đều tự động đọc tham số từ [config.yaml](config.yaml) và ghi toàn bộ bảng `.csv` (gồm `results/ket_qua.csv` chuẩn 7 cột) cùng ảnh `.png` vào `results/` (và đồng bộ hình sang `Report/figure/`).
 - **Thời gian chạy đã đo:**
-  - `pytest -q`: **3.52 giây** (4/4 test passed).
-  - `python scripts/run_all.py --config config.yaml`: **289.27 giây** (~4.8 phút trên CPU: `OASIS.ipynb` hết `63.41s`, `ABC_cai_tien.ipynb` hết `225.74s`), hoàn toàn dưới giới hạn 15 phút và **không truy cập mạng**.
+  - `pytest -q`: **3.37 giây** (4/4 test passed).
+  - `python scripts/run_all.py --config config.yaml`: **317.66 giây** (~5.3 phút trên CPU: `OASIS.ipynb` hết `74.22s`, `ABC_cai_tien.ipynb` hết `243.32s`), hoàn toàn dưới giới hạn 15 phút và **không truy cập mạng**.
 
 ---
 
@@ -79,22 +79,34 @@ python scripts/run_all.py --config config.yaml
 ### 5.1. Kiểm chứng bộ bao `OASIS` (`results/oasis_benchmarks.csv`)
 | Bài toán | Train (s) | Platt Calib (s) | Accuracy | IoU | $N_{\mathrm{sv}}$ |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `P_circle` | 0.5942 | 0.0187 | 0.9927 | 0.9803 | 149 |
-| `P_ring` | 19.4680 | 0.2190 | 0.9893 | 0.9405 | 1,141 |
-| `P_doughnut` | 19.8647 | 0.2350 | 0.9736 | 0.8928 | 1,198 |
-| `Lotka_Volterra_ODE` | 7.6364 | 0.0383 | 0.9983 | 0.9888 | 235 |
+| `P_circle` | 0.6574 | 0.0683 | 0.9927 | 0.9803 | 149 |
+| `P_ring` | 18.9578 | 0.2183 | 0.9893 | 0.9405 | 1,141 |
+| `P_doughnut` | 21.1929 | 0.2409 | 0.9736 | 0.8928 | 1,198 |
+| `Lotka_Volterra_ODE` | 7.2725 | 0.0350 | 0.9983 | 0.9888 | 235 |
 
-### 5.2. Đối chiếu chính trên HMM dài ($L=200, \varepsilon=4, M=150{,}000$, 5 seeds — `results/bang_tong_hop_l200.csv`)
-- **Giảm chi phí mô phỏng:** OASIS lọc mềm ($\tau=0.05$) giữ $\alpha = 0.592 \pm 0.223$, giảm **$40.8\%$** số lần gọi `stimulate()` pha suy luận (`88,795.4` vs `150,000`).
-- **Tăng tốc pha Inference:** Giảm thời gian suy luận từ `4.299s` xuống `2.808s` (**$1.53\times$**), tăng thông lượng từ `2,202.5` lên `3,371.4` mẫu/giây, với tổng thời gian `Train + Inf = 4.527s` (điểm hòa vốn ngoại suy $M^* \approx 172{,}940$ ứng viên).
-- **Bảo toàn hậu nghiệm:** Độ phủ mẫu chấp nhận đạt **$99.97\%$** (`9,465.4` vs `9,468.6`), sai số so với Target ABC đạt $\mathrm{TVD} = 0.0086$ và $W_1 = 0.00062$ (thấp hơn `0.00093` của Pure ABC).
-- **Tự dừng Split-half $W_1$ (`stop_tol=0.0025` — `results/bang_2b_self_stop.csv`):** Dừng sau `57,429.0` lần mô phỏng (`1.8407s`), thu được `5,470.4` mẫu ($\mathrm{TVD}=0.0130, W_1=0.00099$) so với `3,920.0` mẫu ($\mathrm{TVD}=0.0143, W_1=0.00132$) của Pure ABC.
-- **Empirical Big-$O$ (`results/big_o_regression.csv`):** Độ dốc log–log pha Inference là $\beta = 0.9943$ ($R^2=0.99993$) cho Pure ABC và $\beta = 0.9886$ ($R^2=0.99990$) cho OASIS; pha Train OASIS đạt $\beta = 1.6575$ ($R^2=0.98238$); bộ nhớ đỉnh $50\text{k}$ ứng viên đạt `3,127.67 KB` (`results/memory_profile.csv`).
+### 5.2. [Kết quả chính] Đối chiếu trên HMM dài ($L=200, \varepsilon=4, M=150{,}000$, 5 seeds — `results/bang_tong_hop_l200.csv`)
+
+| Chỉ số đánh giá | `Pure_ABCRejection` | `OASIS + ABC (tau=0.05)` |
+| :--- | ---: | ---: |
+| Thời gian Train OASIS (s) | 0 | 1.858 ± 0.616 (`N_sv=25.2`) |
+| Tỷ lệ lọt lọc mềm ($\alpha$) | 1.000 | 0.592 ± 0.223 |
+| Thời gian Inference (s) | 6.812 | **3.181 (2.14x)** |
+| Tổng thời gian Train + Inf (s) | 6.812 | **5.039** |
+| Số lần gọi `stimulate()` pha Inf | 150,000 | **88,795.4 (-40.8%)** |
+| Số mẫu chấp nhận cuối | 9,468.6 | 9,465.4 (**recall 99.97%**) |
+| Thông lượng mẫu/giây (Inf) | 1,390.0 | **2,975.8** |
+| Sai số TVD vs Target cuối | **0.0075** | 0.0086 |
+| Sai số $W_1$ vs Target cuối | 0.00093 | **0.00062** |
+| Lần gọi Inf đạt mốc TVD < 0.03 | 9,000 | **7,119.8** |
+| Điểm hòa vốn ngoại suy $M^*$ (ứng viên) | -- | **76,751** |
+
+- **Tự dừng Split-half $W_1$ (`stop_tol=0.0025` — `results/bang_2b_self_stop.csv`):** Dừng sau `57,429.0` lần mô phỏng (`1.8655s`), thu được `5,470.4` mẫu ($\mathrm{TVD}=0.0130, W_1=0.00099$) so với `3,920.0` mẫu ($\mathrm{TVD}=0.0143, W_1=0.00132$) của Pure ABC (`1.8181s`).
+- **Empirical Big-$O$ (`results/big_o_regression.csv`):** Độ dốc log–log pha Inference là $\beta = 1.0077$ ($R^2=0.99998$) cho Pure ABC và $\beta = 0.9842$ ($R^2=0.99978$) cho OASIS; pha Train OASIS đạt $\beta = 1.6413$ ($R^2=0.98420$); bộ nhớ đỉnh $50\text{k}$ ứng viên đạt `3,127.62 KB` (`results/memory_profile.csv`).
 
 ---
 
 ## 6. Hạn chế đã biết & Ghi chú tính xác định
 
-1. **Khi miền chấp nhận rộng hoặc hàm mô phỏng quá rẻ (Thí nghiệm nghịch $L=20, \varepsilon=2$):** Với chuỗi ngắn ($P_{\text{acc}} = 35.32\%$), lọc mềm giữ gần toàn bộ miền $[0, 1]$ nên tổng thời gian của OASIS (`1.2102s`) chậm hơn Pure ABC (`0.4971s`). Ngoài ra, tuyệt đối không dùng biên cứng `predict == 1` trực tiếp vì làm bẹt phân phối ($\mathrm{TVD} = 0.3461$ tại $L=20$) hoặc trả về tập rỗng tại $L=200$.
+1. **Khi miền chấp nhận rộng hoặc hàm mô phỏng quá rẻ (Thí nghiệm nghịch $L=20, \varepsilon=2$):** Với chuỗi ngắn ($P_{\text{acc}} = 35.32\%$), lọc mềm giữ gần toàn bộ miền $[0, 1]$ nên tổng thời gian của OASIS (`1.2211s`) chậm hơn Pure ABC (`0.5407s`). Ngoài ra, tuyệt đối không dùng biên cứng `predict == 1` trực tiếp vì làm bẹt phân phối ($\mathrm{TVD} = 0.3461$ tại $L=20$) hoặc trả về tập rỗng tại $L=200$.
 2. **Nút thắt huấn luyện SLSQP:** Khoảng $96\%$ thời gian pha `train()` nằm ở 60 bước gọi `scipy.optimize.minimize(..., method="SLSQP")`.
 3. **Tính xác định (Determinism):** Toàn bộ bộ sinh số ngẫu nhiên dùng chung hạt giống đọc từ `config.yaml`, giúp mọi cột không phải thời gian và bộ nhớ trong `results/ket_qua.csv` lặp lại giống hệt nhau giữa các lần chạy. Thời gian chạy (`thoi_gian_s`) và độ dốc Big-$O$ có thể dao động nhẹ theo tải CPU nền nên được báo cáo kèm trung bình $\pm$ độ lệch chuẩn và khoảng tin cậy $95\%$ trên 5 seeds.

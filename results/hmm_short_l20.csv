@@ -1,4 +1,4 @@
 Phương pháp,n_acc,Calls_inf,Time_train(s),Time_inf(s),Time_total(s),TVD vs Target,W1 vs Target
-Pure ABC Rejection,7115,20000,0.0,0.4971,0.4971,0.0192,0.003
-OASIS Lọc mềm + Kiểm định,7102,20000,0.6112,0.599,1.2102,0.0157,0.0052
-OASIS Biên cứng (predict==1),6667,0,0.6112,0.0,0.6112,0.3461,0.1391
+Pure ABC Rejection,7115,20000,0.0,0.5407,0.5407,0.0192,0.003
+OASIS Lọc mềm + Kiểm định,7102,20000,0.5467,0.6745,1.2211,0.0157,0.0052
+OASIS Biên cứng (predict==1),6667,0,0.5467,0.0,0.5467,0.3461,0.1391
