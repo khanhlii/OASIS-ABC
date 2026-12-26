@@ -1,0 +1,120 @@
+# Cấu hình tập trung cho toàn bộ thí nghiệm OASIS + ABC
+# Nguyên tắc (Mục 4 & 5.4): Mọi tham số và hạt giống ngẫu nhiên đọc từ tệp này.
+
+project:
+  ma_nhom: "Nhom_03"
+  ma_de_tai: "OASIS_ABC"
+  ten_de_tai: "Tăng tốc suy diễn Bayes xấp xỉ (ABC) bằng bộ bao hình học thích nghi OASIS"
+  thanh_vien:
+    tv1: "Le Thanh Khanh"   # Luồng so sánh Pure_ABC vs OASIS+ABC, run_all.py, L=200 & L=20
+    tv2: "Le Hoai Hau"                  # Bộ bao hình học OASIS, Set Inversion 2D & Lotka-Volterra
+    tv3: "Duong Dang Khoa"                  # Hệ thống đo lường (W1, TVD, Split-half), Big-O, Bất định & Tests
+
+paths:
+  results_dir: "results"
+  report_dir: "report"
+  reports_dir: "reports"
+  ket_qua_csv: "results/ket_qua.csv"
+
+# Thí nghiệm A: Kiểm chứng bộ bao hình học OASIS (2D Set Inversion & ODE Lotka-Volterra)
+oasis_benchmarks:
+  enabled: true
+  grid_resolution_2d: 250
+  eval_test_samples: 10000
+  eval_seed: 123
+  C: 10.0
+  gamma: "scale"
+  examples_2d:
+    - name: "P_circle"
+      low_in: [-2.0, -2.0]
+      high_in: [2.0, 2.0]
+      low_out: [0.0]
+      high_out: [2.0]
+      n_init: 100
+      n_final: 250
+      seed: 0
+    - name: "P_ring"
+      low_in: [-2.0, -2.0]
+      high_in: [2.0, 2.0]
+      low_out: [1.0]
+      high_out: [2.0]
+      n_init: 500
+      n_final: 1500
+      seed: 0
+    - name: "P_doughnut"
+      low_in: [-2.0, -2.0]
+      high_in: [2.0, 2.0]
+      low_out: [1.0]
+      high_out: [2.0]
+      n_init: 500
+      n_final: 1500
+      seed: 0
+  lotka_volterra:
+    low_in: [0.01, 0.01]
+    high_in: [0.1, 0.1]
+    low_out: 10.0
+    u0: 50.0
+    v0: 50.0
+    p1: 1.0
+    p3: 1.0
+    T: 20.0
+    n_steps: 1000
+    n_init: 400
+    n_final: 800
+    grid_size: 101
+    seed: 42
+
+# Tham số chung cho mô hình HMM
+hmm:
+  gamma: 0.8
+  reference_samples: 1000000
+  reference_seed: 999
+  exact_grid_size: 2000
+
+# Thí nghiệm 1 (Thí nghiệm nghịch): Chuỗi ngắn L=20, eps=2
+hmm_short:
+  obs_str: "AAAABAABBAAAAAABAAAA"
+  eps: 2.0
+  n_bins: 10
+  n_samples: 20000
+  n_init: 40
+  n_extra: 120
+  C: 0.5
+  oasis_gamma: 2.0
+  tau: 0.05
+  seed: 42
+
+# Thí nghiệm 2A & 2B: Chuỗi dài L=200, eps=4 (đa seed + tự dừng Split-half W1)
+hmm_long:
+  L: 200
+  obs_seed: 7
+  theta_true_obs: 0.25
+  eps: 4.0
+  n_bins: 20
+  seeds: [0, 1, 2, 3, 4]
+  total_samples: 150000
+  batch_size: 3000
+  n_init: 50
+  n_extra: 60
+  C: 0.5
+  oasis_gamma: 2.0
+  tau: 0.05
+  min_accepted: 500
+  check_growth: 0.15
+  n_slices: 64
+  split_half_self_stop:
+    stop_tol: 0.0025
+    patience: 2
+
+# Thí nghiệm 3: Đo Empirical Big-O (>= 4 kích cỡ) & Bộ nhớ đỉnh tracemalloc
+bigo:
+  inf_sizes: [2000, 5000, 10000, 20000, 50000, 100000]
+  inf_repeats: 5
+  inf_seed_base: 100
+  train_sizes: [60, 100, 140, 180, 220, 260]
+  train_init: 40
+  train_repeats: 3
+  train_seed_base: 200
+  ref_model_seed_index: 4
+  profile_samples: 50000
+  profile_seed: 42

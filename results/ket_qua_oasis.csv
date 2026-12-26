@@ -1,0 +1,5 @@
+phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
+OASIS_Active_Platt,SetInversion2D_P_circle,N_tr=250,0.019654,0.5942,,IoU=0.9803;Acc=0.9927;N_sv=149;seed=0;Le Hoai Hau
+OASIS_Active_Platt,SetInversion2D_P_ring,N_tr=1500,0.059530,19.4680,,IoU=0.9405;Acc=0.9893;N_sv=1141;seed=0;Le Hoai Hau
+OASIS_Active_Platt,SetInversion2D_P_doughnut,N_tr=1500,0.107206,19.8647,,IoU=0.8928;Acc=0.9736;N_sv=1198;seed=0;Le Hoai Hau
+OASIS_Active_Platt,ODE_Lotka_Volterra,N_tr=800,0.011170,7.6364,,IoU=0.9888;Acc=0.9983;N_sv=235;seed=42;Le Hoai Hau
