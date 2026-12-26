@@ -11,7 +11,7 @@
 
 | Thành viên | Phần phụ trách chính | Tệp mã nguồn / Báo cáo |
 | :--- | :--- | :--- |
-| **Lê Thành Khánh** *(Nhóm trưởng)* | Luồng so sánh `Pure_ABCRejection` vs `OASIS + ABC` (`train`, `run_fixed`, `run_adaptive`), thí nghiệm $L=200$ & thí nghiệm nghịch $L=20$, bảng quyết định | `src/ABC.py`, `src/PURE_ABC.py`, `scripts/run_all.py`, `config.yaml`, Mục 2, 5, 6 |
+| **Lê Thành Khánh**  | Luồng so sánh `Pure_ABCRejection` vs `OASIS + ABC` (`train`, `run_fixed`, `run_adaptive`), thí nghiệm $L=200$ & thí nghiệm nghịch $L=20$, bảng quyết định | `src/ABC.py`, `src/PURE_ABC.py`, `scripts/run_all.py`, `config.yaml`, Mục 2, 5, 6 |
 | **Lê Hoài Hậu** | Bộ bao hình học `OASIS` (Active Learning + SLSQP + RBF-SVM soft-margin `C` + Platt scaling), kiểm chứng 2D Set Inversion & ODE Lotka–Volterra | `src/OASIS.py`, `Notebook/OASIS.ipynb`, `data/README.md`, Mục 1, 2 |
 | **Dương Đăng Khoa** | Hệ thống đo lường ($W_1$, TVD, `SplitHalfW1Tracker`), tách 2 tầng sai số, hồi quy Empirical Big-$O$ + `tracemalloc`, khoảng tin cậy 95%, kiểm thử | `src/metrics.py`, `Notebook/ABC_cai_tien.ipynb`, `tests/test_core.py`, Mục 3, 4, 7, 8 |
 
