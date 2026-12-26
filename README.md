@@ -29,7 +29,7 @@ OASIS_ABC/
 │   ├── OASIS.ipynb        # Thí nghiệm Set Inversion 2D (Circle, Ring, Doughnut) & Lotka–Volterra
 │   └── ABC_cai_tien.ipynb # Thí nghiệm đối chiếu, hội tụ thời gian thực, Split-half W1 & Big-O
 ├── Report/
-│   ├── bao_cao/           # Báo cáo khoa học PDF và mã nguồn LaTeX (latex.tex)
+│   ├── bao_cao/           # Báo cáo khoa học PDF (OASIS_ABC.pdf) và mã nguồn LaTeX (bao_cao.tex)
 │   └── figure/            # 10 biểu đồ PNG được sinh trực tiếp từ 2 notebook
 ├── reference/             # Bài báo gốc OASIS (2105.15024v1.pdf) & ABC (Sunnåker et al., 2013)
 ├── requirements.txt       # Danh sách gói phụ thuộc Python
@@ -106,12 +106,12 @@ accepted_pure = pure.run_fixed(n_samples=20_000)
 
 ### 4.3. Báo cáo khoa học (PDF & LaTeX)
 
-Bản báo cáo PDF hoàn chỉnh được đặt trong thư mục [Report/bao_cao/](Report/bao_cao/) cùng với tệp nguồn [latex.tex](Report/bao_cao/latex.tex) (nhúng trực tiếp ảnh từ `../figure/`). Nếu chỉnh sửa nội dung LaTeX, bạn có thể biên dịch lại bằng `pdflatex` (hoặc trên Overleaf):
+Bản báo cáo PDF hoàn chỉnh được đặt tại [Report/bao_cao/OASIS_ABC.pdf](Report/bao_cao/OASIS_ABC.pdf) cùng với tệp nguồn [bao_cao.tex](Report/bao_cao/bao_cao.tex) (nhúng trực tiếp ảnh từ `../figure/`). Nếu chỉnh sửa nội dung LaTeX, bạn có thể biên dịch lại bằng `pdflatex` (hoặc trên Overleaf):
 
 ```bash
 cd Report/bao_cao
-pdflatex latex.tex
-pdflatex latex.tex
+pdflatex bao_cao.tex
+pdflatex bao_cao.tex
 ```
 
 ---
