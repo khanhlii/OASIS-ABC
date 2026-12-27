@@ -1,8 +1,8 @@
 phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
-OASIS_Active_Platt,SetInversion2D_P_circle,N_tr=250,0.019654,0.6574,,IoU=0.9803;Acc=0.9927;N_sv=149;seed=0;Le Hoai Hau
-OASIS_Active_Platt,SetInversion2D_P_ring,N_tr=1500,0.059530,18.9578,,IoU=0.9405;Acc=0.9893;N_sv=1141;seed=0;Le Hoai Hau
-OASIS_Active_Platt,SetInversion2D_P_doughnut,N_tr=1500,0.107206,21.1929,,IoU=0.8928;Acc=0.9736;N_sv=1198;seed=0;Le Hoai Hau
-OASIS_Active_Platt,ODE_Lotka_Volterra,N_tr=800,0.011170,7.2725,,IoU=0.9888;Acc=0.9983;N_sv=235;seed=42;Le Hoai Hau
+OASIS_Active_Platt,SetInversion2D_P_circle,N_tr=250,0.019654,0.6574,,IoU=0.9803;Acc=0.9927;N_sv=149;seed=0;Le Thanh Khanh
+OASIS_Active_Platt,SetInversion2D_P_ring,N_tr=1500,0.059530,18.9578,,IoU=0.9405;Acc=0.9893;N_sv=1141;seed=0;Le Thanh Khanh
+OASIS_Active_Platt,SetInversion2D_P_doughnut,N_tr=1500,0.107206,21.1929,,IoU=0.8928;Acc=0.9736;N_sv=1198;seed=0;Le Thanh Khanh
+OASIS_Active_Platt,ODE_Lotka_Volterra,N_tr=800,0.011170,7.2725,,IoU=0.9888;Acc=0.9983;N_sv=235;seed=42;Le Thanh Khanh
 Pure_ABCRejection,HMM_Short_L20_eps2,M=20000,0.019164,0.5407,,W1=0.003030;n_acc=7115;calls=20000;seed=42;Le Thanh Khanh
 OASIS_ABC_Soft,HMM_Short_L20_eps2,M=20000,0.015699,1.2211,,W1=0.005156;n_acc=7102;calls_inf=20000;seed=42;Le Thanh Khanh
 Pure_ABCRejection,HMM_Long_L200_eps4,M=150000,0.000917,6.5033,,TVD=0.006423;n_acc=9415;calls=150000;seed=0;Le Thanh Khanh

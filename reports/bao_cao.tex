@@ -26,7 +26,7 @@
 \title{\textbf{Ứng dụng thuật toán OASIS vào tăng tốc suy diễn Bayes xấp xỉ (ABC Rejection):\\
 Xử lý nhiễu nhãn, Tự dừng Split-half $W_1$ và Phân tích độ phức tạp}}
 \author{\textbf{Nhóm \texttt{Nhom\_03}} -- Đề tài \texttt{OASIS\_ABC}\\
-Lê Thành Khánh \quad|\quad Lê Hoài Hậu \quad|\quad Dương Đăng Khoa\\
+Lê Thành Khánh \quad|\quad Dương Đăng Khoa\\
 {\small Học phần: Phương pháp số cho Khoa học Dữ liệu (\texttt{24TTH\_TN}) -- ĐH Khoa học Tự nhiên, ĐHQG-HCM}}
 \date{Tháng 12 năm 2026}
 
@@ -61,7 +61,7 @@ Kho mã nguồn không tải dữ liệu từ mạng; mọi bài toán đều đ
 
 \begin{enumerate}
     \item \textbf{\texttt{Pure\_ABCRejection} (\texttt{src/PURE\_ABC.py} -- Phụ trách: Lê Thành Khánh):} Sinh trực tiếp từng lô ứng viên $\theta \sim p(\theta)$ từ phân phối tiên nghiệm, chạy trình mô phỏng \texttt{stimulate()} trên $100\%$ ứng viên và giữ lại các điểm thỏa $\rho(\theta) \le \varepsilon$. Không có chi phí huấn luyện, cho ước lượng không thiên lệch của $p_{\text{ABC},\varepsilon}(\theta)$ nhưng tốn toàn bộ chi phí oracle.
-    \item \textbf{\texttt{OASIS\_Active\_Platt} (\texttt{src/OASIS.py} -- Phụ trách: Lê Hoài Hậu):} Huấn luyện RBF-SVM soft-margin $C$ trên $N_{\text{init}}$ mẫu đầu, sau đó lặp học chủ động tới $N_{\mathrm{tr}}$ điểm: tại mỗi bước, lấy ngẫu nhiên $x_0 \sim \mathcal{U}(\Omega)$ và giải bài toán tối ưu có ràng buộc $\min_{x\in\Omega}\|x-x_0\|_2$ thỏa $\psi_n(x)=0$ bằng \texttt{SLSQP} sử dụng biểu thức $\psi_n(x)$ và gradient giải tích
+    \item \textbf{\texttt{OASIS\_Active\_Platt} (\texttt{src/OASIS.py} -- Phụ trách: Lê Thành Khánh):} Huấn luyện RBF-SVM soft-margin $C$ trên $N_{\text{init}}$ mẫu đầu, sau đó lặp học chủ động tới $N_{\mathrm{tr}}$ điểm: tại mỗi bước, lấy ngẫu nhiên $x_0 \sim \mathcal{U}(\Omega)$ và giải bài toán tối ưu có ràng buộc $\min_{x\in\Omega}\|x-x_0\|_2$ thỏa $\psi_n(x)=0$ bằng \texttt{SLSQP} sử dụng biểu thức $\psi_n(x)$ và gradient giải tích
     \begin{equation}
         \nabla_x \psi_n(x) = 2\gamma \sum_{i=1}^{N_{\mathrm{sv}}} \beta_i y_i \exp\!\big(-\gamma \|x_i - x\|_2^2\big)\,(x_i - x),
     \end{equation}

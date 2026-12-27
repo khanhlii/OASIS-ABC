@@ -11,9 +11,8 @@
 
 | Thành viên | Phần phụ trách chính | Tệp mã nguồn / Báo cáo |
 | :--- | :--- | :--- |
-| **Lê Thành Khánh**  | Luồng so sánh `Pure_ABCRejection` vs `OASIS + ABC` (`train`, `run_fixed`, `run_adaptive`), thí nghiệm $L=200$ & thí nghiệm nghịch $L=20$, bảng quyết định | `src/ABC.py`, `src/PURE_ABC.py`, `scripts/run_all.py`, `config.yaml`, Mục 2, 5, 6 |
-| **Lê Hoài Hậu** | Bộ bao hình học `OASIS` (Active Learning + SLSQP + RBF-SVM soft-margin `C` + Platt scaling), kiểm chứng 2D Set Inversion & ODE Lotka–Volterra | `src/OASIS.py`, `Notebook/OASIS.ipynb`, `data/README.md`, Mục 1, 2 |
-| **Dương Đăng Khoa** | Hệ thống đo lường ($W_1$, TVD, `SplitHalfW1Tracker`), tách 2 tầng sai số, hồi quy Empirical Big-$O$ + `tracemalloc`, khoảng tin cậy 95%, kiểm thử | `src/metrics.py`, `Notebook/ABC_cai_tien.ipynb`, `tests/test_core.py`, Mục 3, 4, 7, 8 |
+| **Lê Thành Khánh** *(Nhóm trưởng)* | Bộ bao hình học `OASIS` (Active Learning + SLSQP + Platt), tích hợp `OASIS + ABC` vs `Pure_ABCRejection` (`train`, `run_fixed`, `run_adaptive`), kiểm chứng 2D/Lotka–Volterra, thí nghiệm $L=200$ & thí nghiệm nghịch $L=20$, bảng quyết định | `src/OASIS.py`, `src/ABC.py`, `src/PURE_ABC.py`, `Notebook/OASIS.ipynb`, `scripts/run_all.py`, `config.yaml`, Mục 1, 2, 5, 6 |
+| **Dương Đăng Khoa** | Hệ thống đo lường ($W_1$, Sliced-$W_1$, TVD, `SplitHalfW1Tracker`), tách nguồn sai số, hồi quy $\log$--$\log$ Empirical Big-$O$ + `cProfile` + `tracemalloc`, khoảng tin cậy 95% trên 5 seeds, kiểm thử & dữ liệu | `src/metrics.py`, `Notebook/ABC_cai_tien.ipynb`, `tests/test_core.py`, `data/README.md`, Mục 3, 4, 7, 8 |
 
 ---
 
@@ -41,7 +40,7 @@ OASIS_ABC/
 │   ├── conftest.py
 │   └── test_core.py           # Bộ kiểm thử tối thiểu cho pytest -q
 ├── report/
-│   └── phan_cong.md           # Tuyên bố phân công 3 thành viên
+│   └── phan_cong.md           # Tuyên bố phân công 2 thành viên
 └── reports/
     └── bao_cao.tex            # Mã nguồn LaTeX báo cáo chuẩn 8 mục (<= 12 trang)
 ```

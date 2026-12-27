@@ -6,9 +6,8 @@ project:
   ma_de_tai: "OASIS_ABC"
   ten_de_tai: "Tăng tốc suy diễn Bayes xấp xỉ (ABC) bằng bộ bao hình học thích nghi OASIS"
   thanh_vien:
-    tv1: "Le Thanh Khanh"   # Luồng so sánh Pure_ABC vs OASIS+ABC, run_all.py, L=200 & L=20
-    tv2: "Le Hoai Hau"                  # Bộ bao hình học OASIS, Set Inversion 2D & Lotka-Volterra
-    tv3: "Duong Dang Khoa"                  # Hệ thống đo lường (W1, TVD, Split-half), Big-O, Bất định & Tests
+    tv1: "Le Thanh Khanh"   # OASIS, tích hợp OASIS+ABC, Pure_ABC, run_all.py, L=200 & L=20, 2D & Lotka-Volterra
+    tv2: "Duong Dang Khoa"  # Hệ thống đo lường (W1, TVD, Split-half), Big-O, Bất định CI & Tests
 
 paths:
   results_dir: "results"
