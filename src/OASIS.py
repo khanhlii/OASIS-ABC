@@ -82,49 +82,41 @@ class OASIS:
             diff = sv - x_arr
             sq_dist = np.einsum("ij,ij->i", diff, diff)
             return float(np.dot(dual, np.exp(-gamma_val * sq_dist)) + intercept)
-        suadfu
-        oiajsifg
-        asdifnwg
-        aoudfg
-        oqienr
-        aosng
-        qoiwrma
-        oqiwng
-        aoiurgn
-        oqiwe
-        oivmn
-        onorighq
-        oauubv
-        oaisngao
-        owkbw
-        alsdjfi
-        cnaush
-        aosudfnq
-        asjdfho
-        aoheu
-        knonvq
-        asoinq
-        ajsduq
-        oasidp
-        jvanos
-        aksdufy
-        ajsdbay
-        npaheu
-        oauvavy
-        ahsvbiq
-        sjdnvuaiue
-        usuwnj
-        cnaiusfn
-        iaushasdf
-        niuan
-        ajnsofu
-        jbva
+        
         def jac(x):
             x_arr = np.asarray(x, dtype=float)
             diff = sv - x_arr
             sq_dist = np.einsum("ij,ij->i", diff, diff)
             weights = dual * np.exp(-gamma_val * sq_dist)
             return 2.0 * gamma_val * np.einsum("i,ij->j", weights, diff)
+            uuaga
+            asfaf
+            ijsdf
+            nuiq
+            oqwijer
+            aiojgdasf
+            avbaydfyg
+            asufcka
+            aoijrq
+            aksjndfei
+            ajvua
+            kcjabsur
+            asoidfn
+            mvoae
+            asuafnu
+            oaifnr
+            asufno
+            oaifdwn
+            sidfnw
+            sifjown
+            asoidfhw
+            oiawn
+            aosidf
+            afoijva
+            noaisde
+            oeinfoa
+            aoisnfue
+
 
         return {"type": "eq", "fun": fun, "jac": jac}
 
