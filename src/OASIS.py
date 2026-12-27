@@ -92,6 +92,26 @@ class OASIS:
             
         return {"type": "eq", "fun": fun, "jac": jac}
 
+    def _fit_platt_calibrator(self, X_arr, y_arr):
+        """Hiệu chỉnh xác suất bằng Platt scaling đúng 1 lần sau khi kết thúc active learning."""
+        t0 = time.perf_counter()
+        n_pos = int(np.sum(y_arr == 1))
+        n_neg = int(np.sum(y_arr == -1))
+        min_count = min(n_pos, n_neg)
+        if min_count < 2:
+            self.prob_classifier = None
+            self.calibration_time = time.perf_counter() - t0
+            return
+
+        cv_folds = min(5, min_count)
+        base_svc = SVC(kernel="rbf", C=self.C, gamma=self.gamma)
+        calibrator = CalibratedClassifierCV(
+            base_svc, method="sigmoid", cv=cv_folds, ensemble=False
+        )
+        calibrator.fit(X_arr, y_arr)
+        self.prob_classifier = calibrator
+        self._pos_class_idx = list(calibrator.classes_).index(1)
+        self.calibration_time = time.perf_counter() - t0
 
     def active_learning(
         self,
