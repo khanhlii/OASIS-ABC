@@ -1,0 +1,31 @@
+=== cProfile Train (Top 6) ===
+         5396302 function calls (5396035 primitive calls) in 4.650 seconds
+
+   Ordered by: internal time
+   List reduced from 598 to 6 due to restriction <6>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    66120    0.465    0.000    0.705    0.000 E:\HCMUS-Learning\OASIS_ABC\src\OASIS.py:80(fun)
+    72060    0.290    0.000    0.290    0.000 {built-in method scipy.optimize._slsqplib.slsqp}
+     6060    0.207    0.000    0.921    0.000 E:\HCMUS-Learning\OASIS_ABC\.venv\Lib\site-packages\scipy\optimize\_numdiff.py:288(approx_derivative)
+    66060    0.204    0.000    1.088    0.000 E:\HCMUS-Learning\OASIS_ABC\.venv\Lib\site-packages\scipy\optimize\_slsqp_py.py:574(_eval_constraint)
+    72230    0.169    0.000    0.334    0.000 E:\HCMUS-Learning\OASIS_ABC\.venv\Lib\site-packages\numpy\linalg\_linalg.py:2615(norm)
+    78241    0.158    0.000    0.158    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+
+
+
+=== cProfile Inference run_fixed (Top 6) ===
+         738509 function calls (738508 primitive calls) in 1.119 seconds
+
+   Ordered by: internal time
+   List reduced from 252 to 6 due to restriction <6>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    23005    0.393    0.000    0.511    0.000 E:\HCMUS-Learning\OASIS_ABC\src\ABC.py:57(stimulate)
+    23005    0.095    0.000    0.113    0.000 E:\HCMUS-Learning\OASIS_ABC\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:1414(diff)
+    23005    0.075    0.000    0.323    0.000 E:\HCMUS-Learning\OASIS_ABC\src\ABC.py:69(summary_statistics)
+        1    0.069    0.069    0.069    0.069 E:\HCMUS-Learning\OASIS_ABC\.venv\Lib\site-packages\sklearn\svm\_base.py:586(_dense_decision_function)
+    23005    0.062    0.000    0.062    0.000 {method 'cumsum' of 'numpy.ndarray' objects}
+    23005    0.058    0.000    0.990    0.000 E:\HCMUS-Learning\OASIS_ABC\src\ABC.py:76(rho)
+
+

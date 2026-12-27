@@ -1,1 +1,2 @@
-Total runtime (s): 317.66
+Total runtime (s): 280.81
+Rows written to ket_qua.csv: 47

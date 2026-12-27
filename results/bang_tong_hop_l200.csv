@@ -1,12 +1,12 @@
 Chỉ số đánh giá,Pure_ABCRejection,OASIS + ABC (tau=0.05)
-Thời gian Train OASIS (s),0,1.858 ± 0.616 (N_sv=25.2)
+Thời gian Train OASIS (s),0,1.727 ± 0.551 (N_sv=25.2)
 Tỷ lệ lọt lọc mềm (alpha),1.000,0.592 ± 0.223
-Thời gian Inference (s),6.812,3.181 (2.14x)
-Tổng thời gian Train + Inf (s),6.812,5.039
+Thời gian Inference (s),4.247,2.808 (1.51x)
+Tổng thời gian Train + Inf (s),4.247,4.535
 Số lần gọi stimulate() pha Inf,"150,000","88,795.4 (-40.8%)"
 Số mẫu chấp nhận cuối,"9,468.6","9,465.4 (recall 99.97%)"
-Thông lượng mẫu/giây (Inf),"1,390.0","2,975.8"
+Thông lượng mẫu/giây (Inf),"2,229.3","3,370.9"
 Sai số TVD vs Target cuối,0.0075,0.0086
 Sai số W1 vs Target cuối,0.00093,0.00062
 Lần gọi Inf đạt mốc TVD < 0.03,"9,000","7,119.8"
-Điểm hòa vốn ngoại suy M* (ứng viên),--,"76,751"
+Điểm hòa vốn ngoại suy M* (ứng viên),--,"179,961"
