@@ -89,35 +89,7 @@ class OASIS:
             sq_dist = np.einsum("ij,ij->i", diff, diff)
             weights = dual * np.exp(-gamma_val * sq_dist)
             return 2.0 * gamma_val * np.einsum("i,ij->j", weights, diff)
-            uuaga
-            asfaf
-            ijsdf
-            nuiq
-            oqwijer
-            aiojgdasf
-            avbaydfyg
-            asufcka
-            aoijrq
-            aksjndfei
-            ajvua
-            kcjabsur
-            asoidfn
-            mvoae
-            asuafnu
-            oaifnr
-            asufno
-            oaifdwn
-            sidfnw
-            sifjown
-            asoidfhw
-            oiawn
-            aosidf
-            afoijva
-            noaisde
-            oeinfoa
-            aoisnfue
-
-
+            
         return {"type": "eq", "fun": fun, "jac": jac}
 
     def _fit_platt_calibrator(self, X_arr, y_arr):
