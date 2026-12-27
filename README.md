@@ -2,7 +2,7 @@
 
 - **Mã đề tài:** `OASIS_ABC` (Học phần *Phương pháp số cho Khoa học Dữ liệu*, `24TTH_TN`)
 - **Mã nhóm:** `Nhom_03`
-- **Tài liệu báo cáo:** [reports/bao_cao.pdf](reports/bao_cao.pdf) (cấu trúc chuẩn 8 mục, 9 trang $\le 12$ trang, mọi con số và hình ảnh truy xuất trực tiếp từ `results/`)
+- **Tài liệu báo cáo:** [reports/bao_cao.pdf](reports/bao_cao.pdf) và mã nguồn LaTeX [reports/bao_cao.tex](reports/bao_cao.tex) (cấu trúc chuẩn 8 mục, mọi con số và hình ảnh truy xuất trực tiếp từ `results/`)
 - **Tuyên bố phân công:** [reports/phan_cong.md](reports/phan_cong.md)
 
 ---
@@ -41,6 +41,7 @@ OASIS_ABC/
 │   ├── conftest.py
 │   └── test_core.py           # Bộ kiểm thử tối thiểu cho pytest -q
 └── reports/
+    ├── bao_cao.tex            # Mã nguồn LaTeX chuẩn 8 mục (truy xuất hình trực tiếp từ results/)
     ├── bao_cao.pdf            # Báo cáo PDF chuẩn 8 mục (9 trang <= 12 trang)
     └── phan_cong.md           # Tuyên bố phân công 2 thành viên
 ```
