@@ -69,6 +69,7 @@ class OASIS:
                 np.asarray(list_of_vector_x, dtype=float).reshape(1, -1)
             )[0]
         )
+    sdfasdffas
 
     def _build_rbf_constraint(self):
         """Tạo cặp hàm mục tiêu ràng buộc Psi_n(x)=0 và gradient giải tích để tăng tốc SLSQP."""
