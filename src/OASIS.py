@@ -70,6 +70,18 @@ class OASIS:
             )[0]
         )
     sdfasdffas
+    asfiosdfboij
+    oasidfq
+    asdfoi
+    asdpj
+    asg
+    goiwir
+    gije
+trry
+ghia
+ajdfg
+afasgt
+
 
     def _build_rbf_constraint(self):
         """Tạo cặp hàm mục tiêu ràng buộc Psi_n(x)=0 và gradient giải tích để tăng tốc SLSQP."""
