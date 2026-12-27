@@ -69,19 +69,6 @@ class OASIS:
                 np.asarray(list_of_vector_x, dtype=float).reshape(1, -1)
             )[0]
         )
-    sdfasdffas
-    asfiosdfboij
-    oasidfq
-    asdfoi
-    asdpj
-    asg
-    goiwir
-    gije
-trry
-ghia
-ajdfg
-afasgt
-
 
     def _build_rbf_constraint(self):
         """Tạo cặp hàm mục tiêu ràng buộc Psi_n(x)=0 và gradient giải tích để tăng tốc SLSQP."""
@@ -89,7 +76,34 @@ afasgt
         dual = self.svm_classifier.dual_coef_[0]
         intercept = float(self.svm_classifier.intercept_[0])
         gamma_val = float(self.svm_classifier._gamma)
-
+        hasdfo
+        difg
+        iuae
+        jbfg
+        aiusr
+        iuerg
+        aisu
+        asughi
+        aiushgi
+        jfnvjz
+        ajishiu
+        iuasnog
+        aourhg
+        askdn
+        aisudh
+        asdvuhn
+        aoisnf
+        aiusdf
+        kajshfiu
+        iausdf
+        dushaf
+        aiusdf
+        ojin
+        ouhkjnj
+        aoisdfo
+        iuasdhf
+        oiasdfoj
+        oioijoia
         def fun(x):
             x_arr = np.asarray(x, dtype=float)
             diff = sv - x_arr
