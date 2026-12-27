@@ -76,40 +76,49 @@ class OASIS:
         dual = self.svm_classifier.dual_coef_[0]
         intercept = float(self.svm_classifier.intercept_[0])
         gamma_val = float(self.svm_classifier._gamma)
-        hasdfo
-        difg
-        iuae
-        jbfg
-        aiusr
-        iuerg
-        aisu
-        asughi
-        aiushgi
-        jfnvjz
-        ajishiu
-        iuasnog
-        aourhg
-        askdn
-        aisudh
-        asdvuhn
-        aoisnf
-        aiusdf
-        kajshfiu
-        iausdf
-        dushaf
-        aiusdf
-        ojin
-        ouhkjnj
-        aoisdfo
-        iuasdhf
-        oiasdfoj
-        oioijoia
+
         def fun(x):
             x_arr = np.asarray(x, dtype=float)
             diff = sv - x_arr
             sq_dist = np.einsum("ij,ij->i", diff, diff)
             return float(np.dot(dual, np.exp(-gamma_val * sq_dist)) + intercept)
-
+        suadfu
+        oiajsifg
+        asdifnwg
+        aoudfg
+        oqienr
+        aosng
+        qoiwrma
+        oqiwng
+        aoiurgn
+        oqiwe
+        oivmn
+        onorighq
+        oauubv
+        oaisngao
+        owkbw
+        alsdjfi
+        cnaush
+        aosudfnq
+        asjdfho
+        aoheu
+        knonvq
+        asoinq
+        ajsduq
+        oasidp
+        jvanos
+        aksdufy
+        ajsdbay
+        npaheu
+        oauvavy
+        ahsvbiq
+        sjdnvuaiue
+        usuwnj
+        cnaiusfn
+        iaushasdf
+        niuan
+        ajnsofu
+        jbva
         def jac(x):
             x_arr = np.asarray(x, dtype=float)
             diff = sv - x_arr
